@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISQM Staff Appraisal Platform - Prototype</title>
+<meta name="claude:search" content="An interactive prototype of an internal audit staff appraisal platform for ISQM obligations. You switch between staff, manager and partner roles to complete a digital appraisal form, move it through a sequential sign-off workflow, and track engagement coverage against individual form completion on role dashboards. It looks like an internal practice-management web app with data tables, status chips and modal forms. All clients and people are fictional.">
+<style>
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{
+  --bg:#eceff3; --panel:#fff; --ink:#1f2733; --muted:#64707e; --line:#dfe3e9; --line2:#eef1f5;
+  --accent:#1d4ed8; --accent-dk:#1746b8;
+  --good:#137a3f; --good-bg:#e6f4ec; --warn:#92540a; --warn-bg:#fbeecd;
+  --open:#35507a; --open-bg:#e8eef7; --mut:#5a6573; --mut-bg:#eef1f4; --danger:#b42318; --danger-bg:#fbeae8;
+  --side:#1b2430; --side-ink:#aeb9c6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:13.5px;line-height:1.45;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+h1{font-size:19px;margin:0 0 2px;font-weight:650}
+h2{font-size:14.5px;margin:0;font-weight:650}
+h3{font-size:13px;margin:0 0 8px;font-weight:650;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+a{color:var(--accent);text-decoration:none;cursor:pointer}
+a:hover{text-decoration:underline}
+.muted{color:var(--muted)}
+
+/* top bar */
+#topbar{height:52px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 18px;position:sticky;top:0;z-index:20}
+.brand{font-weight:700;font-size:15px;letter-spacing:-.01em}
+.brand-sub{font-weight:500;color:var(--muted);font-size:12.5px;margin-left:6px}
+.env-badge{background:#fde68a;color:#7a4e00;font-weight:700;font-size:10.5px;letter-spacing:.08em;padding:3px 8px;border-radius:3px}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.viewas{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.viewas select{font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);min-width:230px}
+
+/* layout */
+#layout{display:flex;min-height:calc(100vh - 52px)}
+#sidebar{width:206px;background:var(--side);flex:0 0 206px;padding:14px 10px}
+.nav-item{display:block;color:var(--side-ink);padding:8px 12px;border-radius:5px;font-size:13px;margin-bottom:2px;cursor:pointer}
+.nav-item:hover{background:rgba(255,255,255,.06);text-decoration:none;color:#fff}
+.nav-item.active{background:var(--accent);color:#fff;font-weight:600}
+#main{flex:1;padding:22px 26px;max-width:1300px}
+
+.page-head{margin-bottom:16px}
+.lead{color:var(--muted);margin:2px 0 0;max-width:800px}
+.page-actions{margin-bottom:14px}
+.crumb{font-size:12px;color:var(--muted);margin-bottom:8px}
+
+/* tiles */
+.tiles{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:6px;padding:13px 16px;min-width:150px}
+.tile-n{font-size:24px;font-weight:700;line-height:1}
+.tile-l{font-size:12px;color:var(--muted);margin-top:5px}
+.tile-warn{border-left:3px solid var(--warn)} .tile-warn .tile-n{color:var(--warn)}
+.tile-good{border-left:3px solid var(--good)} .tile-good .tile-n{color:var(--good)}
+
+/* panels */
+.panel{background:#fff;border:1px solid var(--line);border-radius:6px;margin-bottom:18px;overflow:hidden}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:11px 15px;border-bottom:1px solid var(--line2);gap:12px}
+
+/* tables */
+table.data{width:100%;border-collapse:collapse;font-size:13px}
+table.data th{text-align:left;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:8px 14px;background:#f7f9fb;border-bottom:1px solid var(--line)}
+table.data td{padding:9px 14px;border-bottom:1px solid var(--line2);vertical-align:top}
+table.data tbody tr:last-child td{border-bottom:none}
+table.data tbody tr:hover{background:#fafbfc}
+td.right,th.right{text-align:right}
+.sub{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+.row-muted td{color:var(--muted);background:#fbfbfc}
+.row-note td{background:#fcfaf4;font-size:12px;color:#6b5b2e;border-bottom:1px solid var(--line2)}
+.ver{font-size:11px;color:var(--warn);font-weight:600}
+
+/* chips */
+.chip{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:11px;white-space:nowrap}
+.chip-good{background:var(--good-bg);color:var(--good)}
+.chip-warn{background:var(--warn-bg);color:var(--warn)}
+.chip-open{background:var(--open-bg);color:var(--open)}
+.chip-muted{background:var(--mut-bg);color:var(--mut)}
+
+/* buttons */
+.btn{font:inherit;font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:4px;border:1px solid transparent;cursor:pointer;background:var(--accent);color:#fff;white-space:nowrap}
+.btn:hover{background:var(--accent-dk)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-secondary{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn-secondary:hover{background:#f4f6f8}
+.btn-subtle{background:#f1f4f7;color:var(--ink);border-color:var(--line)}
+.btn-subtle:hover{background:#e7ebf0}
+.btn-danger{background:#fff;color:var(--danger);border-color:#e7c3bf}
+.btn-danger:hover{background:var(--danger-bg)}
+.btn-link{background:none;border:none;color:var(--accent);cursor:pointer;font:inherit;font-size:12px;padding:0;text-decoration:underline}
+
+.empty{padding:26px 16px;color:var(--muted);text-align:center;font-size:13px}
+
+/* coverage */
+.cov-grid{display:flex;gap:26px;padding:14px 16px;flex-wrap:wrap}
+.cov-stat{min-width:90px}
+.cov-n{font-size:22px;font-weight:700}
+.cov-l{font-size:11.5px;color:var(--muted)}
+.attest-row{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--line2);background:#fafbfc}
+.attest-row>div{font-size:12.5px;color:#43506a;max-width:760px}
+
+/* bars */
+.barwrap{display:flex;align-items:center;gap:8px}
+.bar{width:120px;height:8px;background:#eceff3;border-radius:5px;overflow:hidden}
+.bar-fill{height:100%;background:var(--accent)}
+.bar-txt{font-size:12px;color:var(--muted)}
+
+/* overlay + modal */
+.overlay{position:fixed;inset:0;background:rgba(20,28,38,.44);display:none;z-index:50;align-items:flex-start;justify-content:center;overflow:auto;padding:34px 16px}
+.overlay.show{display:flex}
+.modal{background:#fff;border-radius:8px;width:100%;max-width:980px;box-shadow:0 12px 40px rgba(0,0,0,.25);margin-bottom:40px}
+.modal-sm{max-width:480px}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;border-radius:8px 8px 0 0}
+.modal-head h2{font-size:16px}
+.modal-head .muted{font-weight:500;font-size:12.5px}
+.modal-sub{font-size:12.5px;color:var(--muted);margin-top:4px;display:flex;align-items:center;gap:8px}
+.modal-x{background:none;border:none;font-size:24px;line-height:1;color:var(--muted);cursor:pointer;padding:0 4px}
+.modal-body{padding:16px 20px}
+.modal-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 20px;border-top:1px solid var(--line);position:sticky;bottom:0;background:#fff;border-radius:0 0 8px 8px}
+.foot-btns{display:flex;gap:8px;margin-left:auto}
+.foot-note{font-size:12px;color:var(--muted)}
+.banner{padding:10px 13px;border-radius:5px;font-size:12.5px;margin-bottom:14px}
+.banner-info{background:var(--open-bg);color:var(--open)}
+
+/* form sections */
+.sec-head{display:flex;align-items:baseline;gap:10px;margin:20px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line);flex-wrap:wrap}
+.sec-no{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--accent);padding:2px 7px;border-radius:3px}
+.sec-t{font-size:14px;font-weight:650}
+.sec-sub{font-size:11.5px;color:var(--muted)}
+.fld{margin-bottom:11px}
+.fld>label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:3px}
+.fld input[type=text],.fld input[type=number],.fld textarea,.fld select{width:100%;font:inherit;font-size:13px;padding:7px 9px;border:1px solid var(--line);border-radius:4px;color:var(--ink);background:#fff}
+.fld input:focus,.fld textarea:focus,.fld select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(29,78,216,.12)}
+.fld textarea{resize:vertical}
+.fld-ro{font-size:13px;padding:6px 0;white-space:pre-wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+input.num{max-width:110px}
+
+/* budget + assessment tables */
+table.budget th,table.assess th{background:#f7f9fb}
+table.budget td,table.assess td{vertical-align:middle}
+table.budget input{margin:0}
+td.var{font-weight:600;text-align:center}
+.var-over{color:var(--danger)} .var-under{color:var(--good)}
+table.assess td.crit{font-weight:500;width:34%}
+td.rate{text-align:center;width:42px}
+.radio{display:inline-flex;align-items:center;gap:3px;font-size:12px;cursor:pointer}
+.rate-on{display:inline-block;background:var(--accent);color:#fff;font-weight:700;width:22px;height:22px;line-height:22px;border-radius:50%;text-align:center;font-size:12px}
+
+/* signoffs */
+.signoffs{margin-top:22px;border-top:2px solid var(--line);padding-top:14px}
+.sign{border:1px solid var(--line);border-radius:5px;padding:11px 13px}
+.sign-l{font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.sign-v{font-size:13.5px;font-weight:600;margin-top:4px}
+.sign-d{font-size:11.5px;color:var(--muted);margin-top:2px}
+.sign-done{background:var(--good-bg);border-color:#bfe0cb}
+.sign-empty{background:#fafbfc}
+
+/* audit */
+.audit{margin-top:18px;border-top:1px solid var(--line2);padding-top:10px}
+.audit summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted)}
+.audit ul{list-style:none;margin:10px 0 0;padding:0;font-size:12px}
+.audit li{padding:4px 0;border-bottom:1px solid var(--line2);color:#49535f}
+.audit-when{color:var(--muted);margin-right:6px}
+.prompt-err{color:var(--danger);font-size:12px;margin-top:8px;min-height:14px}
+
+/* v2 additions */
+.logo{height:30px;width:auto;display:block;margin-right:2px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.toolbar-filters{display:flex;gap:8px;margin-left:auto}
+.filter-input{font:inherit;font-size:12.5px;padding:6px 9px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink)}
+#engFilterText,#firmFilterText{min-width:230px}
+td.age{font-size:12px;color:var(--muted);white-space:nowrap}
+.banner-warn{background:var(--warn-bg);color:var(--warn)}
+.modal-md{max-width:620px}
+.alloc-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.alloc-row select{flex:1;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:#fff;min-width:0}
+.alloc-row .al-hours{flex:0 0 90px}
+.prior{border:1px solid var(--line);border-radius:5px;padding:10px 12px;margin-top:10px;background:#fafbfc}
+.prior-h{font-size:12px;font-weight:600;color:#43506a;margin-bottom:5px}
+.prior-b{font-size:12px;color:#49535f;line-height:1.55}
+.modal-lg{max-width:920px}
+.upload-box{border:1px dashed var(--line);border-radius:6px;padding:18px;margin:12px 0;background:#fafbfc}
+.upload-box input[type=file]{font-size:13px}
+td.small{font-size:11.5px;color:var(--muted)}
+.modal-body .tiles{margin:6px 0 14px}
+.modal-body h3{margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.wiz-steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.wiz-step{font-size:11.5px;font-weight:600;color:var(--muted);background:#f1f4f7;border:1px solid var(--line);border-radius:12px;padding:3px 10px}
+.wiz-step.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.apply-lbl{display:block;font-size:11px;color:var(--muted);margin-top:3px;cursor:pointer}
+.imp-tag{font-size:10px;font-weight:600;color:var(--muted);background:var(--mut-bg);padding:1px 5px;border-radius:3px;text-transform:uppercase;letter-spacing:.03em}
+.ro-cell{display:inline-block;color:var(--ink);font-weight:500}
+.small{font-size:11.5px}
+p.small{color:var(--muted);margin:6px 0}
+.imp-hist{border:1px solid var(--line2);border-radius:5px;margin-bottom:8px;background:#fafbfc}
+.imp-hist>summary{cursor:pointer;font-size:12.5px;font-weight:600;padding:8px 12px;color:#43506a}
+.imp-hist-b{padding:4px 12px 12px;font-size:12px;color:#49535f;line-height:1.6}
+.imp-hist-b div{margin-top:3px}
+.budget-actions{margin-top:8px;display:flex;gap:8px}
+.recon{font-size:12px;font-weight:600;margin:8px 0 2px}
+.recon-ok{color:var(--good)} .recon-bad{color:var(--danger)}
+table.budget .sec-in{width:100%;min-width:140px}
+.bud-sel{vertical-align:middle}
+/* toast */
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#1b2430;color:#fff;padding:10px 18px;border-radius:6px;font-size:13px;opacity:0;pointer-events:none;transition:.22s;z-index:80;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.bad{background:var(--danger)}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+<div id="topbar"></div>
+<div id="layout">
+  <nav id="sidebar"><div id="nav"></div></nav>
+  <main id="main"></main>
+</div>
+<div id="overlay" class="overlay"></div>
+<div id="toast" class="toast"></div>
+<script>
+/* =====================================================================
+   ISQM Staff Appraisal Platform - domain and workflow engine (v2)
+   Pure logic only. No DOM. Shared by the browser app and the Node tests,
+   so the behaviour tested here is exactly the behaviour that ships.
+   ===================================================================== */
+
+/* ---- Workflow states ---- */
+var STATES = {
+  AWAITING_EMPLOYEE: 'awaiting_employee',
+  AWAITING_MANAGER_ASSESSMENT: 'awaiting_manager_assessment',
+  AWAITING_EMPLOYEE_ACK: 'awaiting_employee_ack',
+  AWAITING_MANAGER_SIGNOFF: 'awaiting_manager_signoff',
+  AWAITING_PARTNER: 'awaiting_partner',
+  COMPLETE: 'complete',
+  EXCEPTION_PENDING: 'exception_pending', // proposed, awaiting independent approval
+  EXCEPTION: 'exception'                  // approved documented exclusion
+};
+
+var STATE_LABEL = {
+  awaiting_employee: 'Awaiting employee',
+  awaiting_manager_assessment: 'Awaiting manager assessment',
+  awaiting_employee_ack: 'Awaiting employee acknowledgement',
+  awaiting_manager_signoff: 'Awaiting manager sign-off',
+  awaiting_partner: 'Awaiting partner sign-off',
+  complete: 'Complete',
+  exception_pending: 'Exception awaiting approval',
+  exception: 'Exception'
+};
+
+/* Which role is responsible for the next action in each state */
+var STATE_HOLDER = {
+  awaiting_employee: 'appraisee',
+  awaiting_manager_assessment: 'appraiser',
+  awaiting_employee_ack: 'appraisee',
+  awaiting_manager_signoff: 'manager',
+  awaiting_partner: 'partner',
+  exception_pending: 'partner',
+  complete: null,
+  exception: null
+};
+
+/* ---- Section 3 assessment criteria (verbatim from Appendix 6) ---- */
+var CRITERIA = [
+  { key: 'technical', label: 'Technical ability' },
+  { key: 'professionalism', label: 'Professionalism and maturity' },
+  { key: 'commercial', label: 'Commercial sense and financial awareness' },
+  { key: 'geton', label: 'Ability to get on with staff and clients' },
+  { key: 'judgement', label: 'Judgement' },
+  { key: 'motivation', label: 'Motivation and attitude' },
+  { key: 'initiative', label: 'Initiative' },
+  { key: 'completion', label: 'Adequacy of completion of assignments' },
+  { key: 'timemgmt', label: 'Time management/within budget' }
+];
+var RATINGS = ['A', 'B', 'C', 'D'];
+var RATING_LABEL = { A: 'Outstanding', B: 'Good', C: 'Satisfactory', D: 'Unsatisfactory' };
+
+var ELIGIBILITY_THRESHOLD = 37.5; // eligible only when actual hours are strictly greater than this
+
+/* ---- helpers ---- */
+function nowISO() { return new Date().toISOString(); }
+function daysAgo(n) { return new Date(Date.now() - n * 864e5).toISOString(); }
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function byId(list, id) { for (var i = 0; i < list.length; i++) { if (list[i].id === id) return list[i]; } return null; }
+function appraisalsFor(state, engId) { return state.appraisals.filter(function (a) { return a.engagementId === engId; }); }
+function personName(state, id) { var p = byId(state.staff, id); return p ? p.name : '(unknown)'; }
+
+function notify(state, toId, text) {
+  if (!toId) return;
+  state.notifications.push({ id: 'n_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), to: toId, at: nowISO(), text: text });
+}
+
+/* =====================================================================
+   RECORD-LEVEL ROLES
+   ===================================================================== */
+function rolesOnRecord(state, ap, userId) {
+  var eng = byId(state.engagements, ap.engagementId);
+  var user = byId(state.staff, userId);
+  return {
+    appraisee: ap.appraiseeId === userId,
+    appraiser: ap.appraiserId === userId,
+    manager: eng ? eng.managerId === userId : false,
+    partner: eng ? eng.partnerId === userId : false,
+    admin: user ? !!user.admin : false
+  };
+}
+function canView(state, ap, userId) {
+  var r = rolesOnRecord(state, ap, userId);
+  return r.appraisee || r.appraiser || r.manager || r.partner || r.admin;
+}
+function sectionEditable(state, ap, userId, section) {
+  if (ap.locked) return false;
+  var r = rolesOnRecord(state, ap, userId);
+  switch (section) {
+    case 's1': case 's2': case 'budget':
+      return r.appraisee && ap.status === STATES.AWAITING_EMPLOYEE;
+    case 's3':
+      return r.appraiser && ap.status === STATES.AWAITING_MANAGER_ASSESSMENT;
+    case 's4':
+      return r.appraisee && ap.status === STATES.AWAITING_EMPLOYEE_ACK;
+    case 's5':
+      if (ap.status === STATES.AWAITING_MANAGER_SIGNOFF) return r.manager || r.appraiser;
+      if (ap.status === STATES.AWAITING_PARTNER) return r.partner;
+      return false;
+    default: return false;
+  }
+}
+
+/* =====================================================================
+   COVERAGE vs COMPLETION
+   ===================================================================== */
+/* Attestation is current only if the required roster has not changed since.
+   rosterChangedAt is bumped on allocation, exception approval and restore. */
+function attestationCurrent(state, eng) {
+  if (!eng.attestation || !eng.attestation.confirmed) return false;
+  if (eng.rosterChangedAt && eng.rosterChangedAt > eng.attestation.at) return false;
+  return true;
+}
+
+function coverage(state, eng) {
+  var aps = appraisalsFor(state, eng.id);
+  var required = aps.filter(function (a) { return a.status !== STATES.EXCEPTION; }); // pending exceptions still count
+  var complete = required.filter(function (a) { return a.status === STATES.COMPLETE; });
+  var exceptions = aps.filter(function (a) { return a.status === STATES.EXCEPTION; });
+  var pendingEx = aps.filter(function (a) { return a.status === STATES.EXCEPTION_PENDING; });
+
+  // Eligible population identified by import but not yet allocated an appraisal (#1)
+  var missing = (eng.importedEligible || []).filter(function (m) { return !aps.some(function (a) { return a.appraiseeId === m.appraiseeId; }); });
+  // Eligible CCH names the manager has not matched to a staff member (distinct from approved exclusions)
+  var unmatched = (eng.unmatchedEligible || []).filter(function (u) { return u.status === 'unmatched'; });
+
+  var result = {
+    rosterSize: aps.length,
+    requiredCount: required.length,
+    completeCount: complete.length,
+    exceptionCount: exceptions.length,
+    pendingExceptionCount: pendingEx.length,
+    missingAllocationCount: missing.length,
+    missingAllocationNames: missing.map(function (m) { return m.name; }),
+    unmatchedCount: unmatched.length,
+    unmatchedNames: unmatched.map(function (u) { return u.cchName; }),
+    excludedUnmatchedCount: (eng.unmatchedEligible || []).filter(function (u) { return u.status === 'excluded'; }).length,
+    openReviewFlags: aps.filter(function (a) { return a.reviewFlag; }).length,
+    attested: !!(eng.attestation && eng.attestation.confirmed),
+    attestationCurrent: attestationCurrent(state, eng),
+    noEligibleStaff: !!eng.noEligibleStaff,
+    state: 'in_progress',
+    label: ''
+  };
+
+  if (aps.length === 0) {
+    if (unmatched.length > 0) { result.state = 'unconfirmed'; result.label = unmatched.length + ' eligible staff unmatched'; }
+    else if (missing.length > 0) { result.state = 'unconfirmed'; result.label = missing.length + ' eligible staff not allocated'; }
+    else if (eng.noEligibleStaff) { result.state = 'covered'; result.label = 'No eligible staff (declared)'; }
+    else { result.state = 'no_roster'; result.label = 'No roster'; }
+    return result;
+  }
+  var allComplete = required.length > 0 && complete.length === required.length;
+  if (unmatched.length > 0) {
+    result.state = 'unconfirmed';
+    result.label = unmatched.length + ' eligible staff unmatched';
+  } else if (missing.length > 0) {
+    result.state = 'unconfirmed';
+    result.label = missing.length + ' eligible staff not allocated';
+  } else if (result.openReviewFlags > 0) {
+    result.state = 'unconfirmed';
+    result.label = result.openReviewFlags + ' appraisal(s) flagged for review';
+  } else if (allComplete && result.attestationCurrent) { result.state = 'covered'; result.label = 'Covered'; }
+  else if (allComplete && !result.attestationCurrent) {
+    result.state = 'unconfirmed';
+    result.label = result.attested ? 'Forms complete, roster needs re-confirming' : 'Forms complete, roster not confirmed';
+  } else { result.state = 'in_progress'; result.label = complete.length + ' of ' + required.length + ' complete'; }
+  return result;
+}
+
+/* Does this engagement still need a roster action (confirmation or declaration)?
+   Used by the firm dashboard. Includes in-progress engagements that are
+   unattested or whose attestation has gone stale, not only completed ones. */
+function needsRosterAction(state, eng) {
+  var cv = coverage(state, eng);
+  if (cv.missingAllocationCount > 0 || cv.openReviewFlags > 0 || cv.unmatchedCount > 0) return true;
+  var aps = appraisalsFor(state, eng.id);
+  if (aps.length === 0) return !eng.noEligibleStaff;
+  return !attestationCurrent(state, eng);
+}
+
+/* =====================================================================
+   VALIDATION
+   ===================================================================== */
+function validateAllocation(state, engId, appraiseeId, appraiserId, hours) {
+  var errors = [];
+  if (!appraiseeId) errors.push('Select the staff member being appraised.');
+  if (!appraiserId) errors.push('Select the appraiser.');
+  if (appraiseeId && appraiserId && appraiseeId === appraiserId) errors.push('A person cannot appraise themselves. Choose a different appraiser.');
+  var h = Number(hours);
+  if (hours === '' || hours === null || hours === undefined || isNaN(h)) {
+    errors.push('Enter the actual hours worked on this engagement.');
+  } else if (h <= ELIGIBILITY_THRESHOLD) {
+    errors.push('Not eligible: an ISQM appraisal is only required for staff who worked more than ' + ELIGIBILITY_THRESHOLD + ' hours. ' + h + ' hours does not meet the threshold.');
+  }
+  var existing = appraisalsFor(state, engId).filter(function (a) {
+    return a.appraiseeId === appraiseeId && a.status !== STATES.EXCEPTION;
+  });
+  if (appraiseeId && existing.length > 0) errors.push('This person already has an appraisal on this engagement.');
+  return errors;
+}
+
+/* Staff submission validation: narrative, tasks, self-assessment, and a
+   complete budget vs actual table with explanations for every variance. */
+function employeeSectionsReady(ap) {
+  var missing = [];
+  if (!ap.section2.nature || !ap.section2.nature.trim()) missing.push('nature of work assignment');
+  if (!ap.section2.tasks || !ap.section2.tasks.trim()) missing.push('brief details of tasks performed');
+  if (!ap.section2.selfAssessment || !ap.section2.selfAssessment.trim()) missing.push('self assessment');
+  if (!ap.budget || ap.budget.length === 0) {
+    missing.push('at least one budget vs actual row');
+  } else {
+    var rowIssue = false, varIssue = false;
+    ap.budget.forEach(function (b) {
+      var bd = Number(b.budgeted), ac = Number(b.actual);
+      if (!b.section || !String(b.section).trim() || b.budgeted === '' || b.actual === '' || isNaN(bd) || isNaN(ac)) rowIssue = true;
+      if (!isNaN(bd) && !isNaN(ac) && (ac - bd) !== 0 && (!b.explanation || !String(b.explanation).trim())) varIssue = true;
+    });
+    if (rowIssue) missing.push('a section name, budgeted hours and actual hours in every budget row');
+    if (varIssue) missing.push('an explanation for every budget variance');
+  }
+  return missing;
+}
+function assessmentReady(ap) {
+  var missing = [];
+  for (var i = 0; i < CRITERIA.length; i++) { if (!ap.section3.ratings[CRITERIA[i].key]) missing.push(CRITERIA[i].label); }
+  return missing;
+}
+
+/* =====================================================================
+   WORKFLOW ENGINE
+   ===================================================================== */
+function logHistory(ap, userId, action, detail) { ap.history.push({ at: nowISO(), by: userId, action: action, detail: detail || '' }); }
+function setState(ap, s) { ap.status = s; ap.stateSince = nowISO(); }
+
+function apply(state, apId, action, userId, payload) {
+  payload = payload || {};
+  var ap = byId(state.appraisals, apId);
+  if (!ap) return { ok: false, error: 'Appraisal not found.' };
+  var eng = byId(state.engagements, ap.engagementId);
+  var r = rolesOnRecord(state, ap, userId);
+  var S = STATES;
+
+  switch (action) {
+
+    case 'employee_submit':
+      if (!r.appraisee) return deny('Only the staff member can submit their self-assessment.');
+      if (ap.status !== S.AWAITING_EMPLOYEE) return deny('Not awaiting the employee.');
+      var m1 = employeeSectionsReady(ap);
+      if (m1.length) return deny('Complete the required items first: ' + m1.join('; ') + '.');
+      setState(ap, S.AWAITING_MANAGER_ASSESSMENT);
+      logHistory(ap, userId, action, 'Self-assessment submitted');
+      notify(state, ap.appraiserId, 'An ISQM appraisal is awaiting your assessment.');
+      return ok();
+
+    case 'manager_return_to_employee':
+      if (!(r.appraiser || r.manager)) return deny('Only the appraiser or manager can return this.');
+      if (ap.status !== S.AWAITING_MANAGER_ASSESSMENT) return deny('Nothing to return at this stage.');
+      setState(ap, S.AWAITING_EMPLOYEE);
+      logHistory(ap, userId, action, payload.reason ? 'Returned to employee: ' + payload.reason : 'Returned to employee');
+      notify(state, ap.appraiseeId, 'An ISQM appraisal has been returned to you.');
+      return ok();
+
+    case 'manager_submit_assessment':
+      if (!r.appraiser) return deny('Only the assigned appraiser can complete the assessment.');
+      if (ap.status !== S.AWAITING_MANAGER_ASSESSMENT) return deny('Not awaiting assessment.');
+      var m2 = assessmentReady(ap);
+      if (m2.length) return deny('Rate every criterion first. Missing: ' + m2.length + ' of ' + CRITERIA.length + '.');
+      setState(ap, S.AWAITING_EMPLOYEE_ACK);
+      logHistory(ap, userId, action, 'Assessment submitted for employee acknowledgement');
+      notify(state, ap.appraiseeId, 'Your ISQM appraisal is ready for your acknowledgement.');
+      return ok();
+
+    case 'employee_return_to_manager':
+      if (!r.appraisee) return deny('Only the staff member can return this.');
+      if (ap.status !== S.AWAITING_EMPLOYEE_ACK) return deny('Nothing to return at this stage.');
+      setState(ap, S.AWAITING_MANAGER_ASSESSMENT);
+      logHistory(ap, userId, action, payload.reason ? 'Returned to appraiser: ' + payload.reason : 'Returned to appraiser for reconsideration');
+      notify(state, ap.appraiserId, 'An ISQM appraisal has been returned to you for reconsideration.');
+      return ok();
+
+    case 'employee_acknowledge':
+      if (!r.appraisee) return deny('Only the staff member can acknowledge their appraisal.');
+      if (ap.status !== S.AWAITING_EMPLOYEE_ACK) return deny('Not awaiting acknowledgement.');
+      ap.signoffs.staff = { by: userId, at: nowISO(), version: ap.version };
+      setState(ap, S.AWAITING_MANAGER_SIGNOFF);
+      logHistory(ap, userId, action, 'Employee acknowledged assessment (version ' + ap.version + ')');
+      notify(state, eng.managerId, 'An ISQM appraisal is awaiting your sign-off.');
+      return ok();
+
+    case 'manager_signoff':
+      var managerIsSubject = eng.managerId === ap.appraiseeId;
+      if (!(r.manager || r.appraiser || (managerIsSubject && r.partner))) return deny('Only the manager can give final sign-off. Where the manager is the person being appraised, the partner may step in.');
+      if (userId === ap.appraiseeId) return deny('You cannot sign off your own appraisal. Reassign the appraiser, or ask the partner to approve it.');
+      if (ap.status !== S.AWAITING_MANAGER_SIGNOFF) return deny('Not awaiting manager sign-off.');
+      ap.signoffs.manager = { by: userId, at: nowISO(), version: ap.version };
+      if (eng.partnerRequired) {
+        setState(ap, S.AWAITING_PARTNER);
+        logHistory(ap, userId, action, 'Manager signed off; sent to partner');
+        notify(state, eng.partnerId, 'An ISQM appraisal is awaiting your partner sign-off.');
+      } else {
+        setState(ap, S.COMPLETE); ap.locked = true; ap.completedAt = nowISO();
+        logHistory(ap, userId, action, 'Manager signed off; appraisal complete and locked');
+        notify(state, ap.appraiseeId, 'Your ISQM appraisal is complete.');
+      }
+      return ok();
+
+    case 'partner_signoff':
+      if (!r.partner) return deny('Only the engagement partner can give final sign-off.');
+      if (userId === ap.appraiseeId) return deny('You cannot sign off your own appraisal. A different partner must approve it.');
+      if (ap.status !== S.AWAITING_PARTNER) return deny('Not awaiting partner sign-off.');
+      ap.signoffs.partner = { by: userId, at: nowISO(), version: ap.version };
+      setState(ap, S.COMPLETE); ap.locked = true; ap.completedAt = nowISO();
+      logHistory(ap, userId, action, 'Partner signed off; appraisal complete and locked');
+      notify(state, ap.appraiseeId, 'Your ISQM appraisal is complete.');
+      return ok();
+
+    /* Amend after signing has begun. Archives the signed version in full,
+       then voids sign-offs, raises the version, and returns for re-assessment. */
+    case 'amend':
+      if (!(r.manager || r.appraiser || r.partner || r.admin)) return deny('You cannot reopen this appraisal.');
+      if ([S.AWAITING_MANAGER_SIGNOFF, S.AWAITING_PARTNER, S.COMPLETE].indexOf(ap.status) === -1) return deny('There is nothing signed to invalidate at this stage.');
+      ap.priorVersions.push({
+        version: ap.version, archivedAt: nowISO(), archivedBy: userId, reason: payload.reason || '',
+        snapshot: clone(ap.snapshot),
+        section2: clone(ap.section2), budget: clone(ap.budget), section3: clone(ap.section3),
+        section4: clone(ap.section4), section5: clone(ap.section5), signoffs: clone(ap.signoffs),
+        completedAt: ap.completedAt
+      });
+      var voided = [];
+      if (ap.signoffs.staff) voided.push('employee acknowledgement');
+      if (ap.signoffs.manager) voided.push('manager sign-off');
+      if (ap.signoffs.partner) voided.push('partner sign-off');
+      ap.signoffs = { staff: null, manager: null, partner: null };
+      ap.version += 1; ap.locked = false; ap.completedAt = null;
+      setState(ap, S.AWAITING_MANAGER_ASSESSMENT);
+      logHistory(ap, userId, action, 'Reopened as version ' + ap.version + '; version ' + (ap.version - 1) + ' retained. Invalidated: ' + (voided.length ? voided.join(', ') : 'none') + (payload.reason ? '. Reason: ' + payload.reason : ''));
+      notify(state, ap.appraiserId, 'An ISQM appraisal has been reopened and needs re-assessment.');
+      return ok();
+
+    /* Exception workflow: propose -> independent approval -> approved */
+    case 'mark_exception': // propose
+      if (!(r.manager || r.admin)) return deny('Only the manager can propose an exception.');
+      if ([S.COMPLETE, S.EXCEPTION, S.EXCEPTION_PENDING].indexOf(ap.status) !== -1) return deny('An exception cannot be proposed at this stage.');
+      if (!payload.reason || !payload.reason.trim()) return deny('An exception needs a documented reason.');
+      ap.prevStatus = ap.status;
+      setState(ap, S.EXCEPTION_PENDING);
+      ap.exception = { reason: payload.reason.trim(), proposedBy: userId, proposedAt: nowISO(), approvedBy: null, approvedAt: null };
+      logHistory(ap, userId, action, 'Exception proposed: ' + payload.reason.trim());
+      notify(state, eng.partnerId, 'An exception has been proposed and needs your approval.');
+      return ok();
+
+    case 'approve_exception':
+      if (!(r.partner || r.admin)) return deny('Only the engagement partner can approve an exception.');
+      if (ap.status !== S.EXCEPTION_PENDING) return deny('There is no exception awaiting approval.');
+      if (ap.exception && userId === ap.exception.proposedBy) return deny('An exception must be approved by someone other than the person who proposed it.');
+      ap.exception.approvedBy = userId; ap.exception.approvedAt = nowISO();
+      setState(ap, S.EXCEPTION);
+      eng.rosterChangedAt = nowISO(); // required roster shrank -> attestation must be re-confirmed
+      logHistory(ap, userId, action, 'Exception approved');
+      notify(state, ap.exception.proposedBy, 'Your proposed exception has been approved.');
+      return ok();
+
+    case 'reject_exception':
+      if (!(r.partner || r.admin)) return deny('Only the engagement partner can reject an exception.');
+      if (ap.status !== S.EXCEPTION_PENDING) return deny('There is no exception awaiting approval.');
+      if (ap.exception && userId === ap.exception.proposedBy) return deny('An exception must be reviewed by someone other than the person who proposed it.');
+      var back = ap.prevStatus || S.AWAITING_EMPLOYEE;
+      setState(ap, back);
+      var proposer = ap.exception ? ap.exception.proposedBy : null;
+      ap.exception = null;
+      logHistory(ap, userId, action, 'Exception rejected; returned to workflow' + (payload.reason ? ': ' + payload.reason : ''));
+      notify(state, proposer, 'Your proposed exception was not approved.');
+      return ok();
+
+    case 'restore_exception':
+      if (!(r.manager || r.admin)) return deny('Only the manager can restore this.');
+      if (ap.status !== S.EXCEPTION) return deny('This is not an approved exception.');
+      setState(ap, ap.prevStatus || S.AWAITING_EMPLOYEE);
+      ap.exception = null;
+      eng.rosterChangedAt = nowISO(); // required roster grew again
+      logHistory(ap, userId, action, 'Exception removed; returned to workflow');
+      return ok();
+
+    case 'reassign_appraiser':
+      if (!(r.manager || r.admin)) return deny('Only the manager can reassign the appraiser.');
+      if (ap.locked) return deny('A locked appraisal cannot be reassigned.');
+      if (!payload.appraiserId) return deny('Choose an appraiser.');
+      if (payload.appraiserId === ap.appraiseeId) return deny('The appraiser cannot be the person being appraised.');
+      var oldAppr = personName(state, ap.appraiserId);
+      ap.appraiserId = payload.appraiserId;
+      if (ap.snapshot) ap.snapshot.appraiserName = personName(state, payload.appraiserId);
+      logHistory(ap, userId, action, 'Appraiser reassigned from ' + oldAppr + ' to ' + personName(state, payload.appraiserId));
+      return ok();
+
+    case 'clear_review_flag':
+      if (!(r.manager || r.admin || r.partner)) return deny('You cannot clear this flag.');
+      if (!ap.reviewFlag) return deny('There is no review flag on this appraisal.');
+      logHistory(ap, userId, action, 'Re-import review flag cleared' + (payload.note ? ': ' + payload.note : ''));
+      ap.reviewFlag = null;
+      return ok();
+
+    /* Return a submitted/approved appraisal to the employee so they review
+       their budget and explanations before reassessment (#3). */
+    case 'reopen_to_employee':
+      if (!(r.manager || r.appraiser || r.partner || r.admin)) return deny('You cannot reopen this appraisal.');
+      if ([S.AWAITING_EMPLOYEE, S.EXCEPTION, S.EXCEPTION_PENDING].indexOf(ap.status) !== -1) return deny('Nothing to reopen at this stage.');
+      var hadSign = ap.signoffs.staff || ap.signoffs.manager || ap.signoffs.partner;
+      if (hadSign) {
+        ap.priorVersions.push({ version: ap.version, archivedAt: nowISO(), archivedBy: userId, reason: payload.reason || '', snapshot: clone(ap.snapshot), section2: clone(ap.section2), budget: clone(ap.budget), section3: clone(ap.section3), section4: clone(ap.section4), section5: clone(ap.section5), signoffs: clone(ap.signoffs), completedAt: ap.completedAt });
+        ap.version += 1;
+      }
+      var voidedR = []; if (ap.signoffs.staff) voidedR.push('employee acknowledgement'); if (ap.signoffs.manager) voidedR.push('manager sign-off'); if (ap.signoffs.partner) voidedR.push('partner sign-off');
+      ap.signoffs = { staff: null, manager: null, partner: null }; ap.locked = false; ap.completedAt = null;
+      setState(ap, S.AWAITING_EMPLOYEE);
+      logHistory(ap, userId, action, 'Returned to employee to review budget and explanations after revised data' + (hadSign ? ' (now version ' + ap.version + '; invalidated: ' + voidedR.join(', ') + ')' : '') + (payload.reason ? '. ' + payload.reason : ''));
+      notify(state, ap.appraiseeId, 'Your ISQM appraisal has been returned to you after revised timesheet data.');
+      return ok();
+
+    default: return deny('Unknown action: ' + action);
+  }
+
+  function ok() { return { ok: true, appraisal: ap }; }
+  function deny(msg) { return { ok: false, error: msg }; }
+}
+
+/* =====================================================================
+   SNAPSHOTS + ALLOCATION
+   ===================================================================== */
+function buildSnapshot(state, engId, appraiseeId, appraiserId, hours) {
+  var eng = byId(state.engagements, engId);
+  var ap = byId(state.staff, appraiseeId) || {};
+  return {
+    appraiseeName: ap.name || '', grade: ap.grade || '',
+    client: eng ? eng.client : '', entity: eng ? eng.entity : '', fye: eng ? eng.fye : '',
+    managerName: eng ? personName(state, eng.managerId) : '',
+    partnerName: eng ? personName(state, eng.partnerId) : '',
+    appraiserName: personName(state, appraiserId),
+    hours: hours || null
+  };
+}
+
+function newAppraisal(state, engId, appraiseeId, appraiserId, hours) {
+  return {
+    id: 'ap_' + Math.random().toString(36).slice(2, 9),
+    engagementId: engId, appraiseeId: appraiseeId, appraiserId: appraiserId, hours: hours || null,
+    status: STATES.AWAITING_EMPLOYEE, version: 1, locked: false,
+    createdAt: nowISO(), stateSince: nowISO(), completedAt: null,
+    snapshot: buildSnapshot(state, engId, appraiseeId, appraiserId, hours),
+    section2: { nature: '', tasks: '', selfAssessment: '' },
+    budget: [],
+    section3: { ratings: {}, comments: {} },
+    section4: { staffComments: '' },
+    section5: { otherComments: '' },
+    signoffs: { staff: null, manager: null, partner: null },
+    priorVersions: [],
+    exception: null,
+    importData: null,   // snapshot of imported hours + sections for change detection
+    reviewFlag: null,   // persistent flag when a re-import affects a submitted/approved record
+    history: [{ at: nowISO(), by: appraiserId, action: 'allocated', detail: 'Appraisal allocated' }]
+  };
+}
+
+function allocate(state, engId, appraiseeId, appraiserId, hours) {
+  var errors = validateAllocation(state, engId, appraiseeId, appraiserId, hours);
+  if (errors.length) return { ok: false, error: errors.join(' ') };
+  var ap = newAppraisal(state, engId, appraiseeId, appraiserId, Number(hours));
+  state.appraisals.push(ap);
+  var eng = byId(state.engagements, engId);
+  eng.rosterChangedAt = nowISO(); // invalidates any existing attestation
+  notify(state, appraiseeId, 'An ISQM appraisal has been allocated to you.');
+  return { ok: true, appraisal: ap };
+}
+
+function confirmAttestation(state, engId, userId) {
+  var eng = byId(state.engagements, engId);
+  if (!eng) return { ok: false, error: 'Engagement not found.' };
+  if (eng.managerId !== userId) {
+    var u = byId(state.staff, userId);
+    if (!(u && u.admin)) return { ok: false, error: 'Only the engagement manager can confirm the roster.' };
+  }
+  if (appraisalsFor(state, engId).length === 0) return { ok: false, error: 'There are no staff on the roster to confirm.' };
+  var cv = coverage(state, eng);
+  if (cv.unmatchedCount > 0) return { ok: false, error: 'Cannot confirm the roster while ' + cv.unmatchedCount + ' eligible staff are unmatched. Match them or approve their exclusion first.' };
+  if (cv.missingAllocationCount > 0) return { ok: false, error: 'Cannot confirm the roster while ' + cv.missingAllocationCount + ' eligible staff are unallocated.' };
+  if (cv.openReviewFlags > 0) return { ok: false, error: 'Cannot confirm the roster while ' + cv.openReviewFlags + ' appraisal(s) are flagged for review after a re-import.' };
+  eng.attestation = { confirmed: true, by: userId, at: nowISO() };
+  return { ok: true };
+}
+
+function declareNoEligibleStaff(state, engId, userId, reason) {
+  var eng = byId(state.engagements, engId);
+  if (!eng) return { ok: false, error: 'Engagement not found.' };
+  if (eng.managerId !== userId) { var u = byId(state.staff, userId); if (!(u && u.admin)) return { ok: false, error: 'Only the engagement manager can make this declaration.' }; }
+  if (appraisalsFor(state, engId).length > 0) return { ok: false, error: 'This engagement has staff allocated, so it cannot be declared as having no eligible staff.' };
+  eng.noEligibleStaff = { by: userId, at: nowISO(), reason: (reason || '').trim() };
+  return { ok: true };
+}
+function undoNoEligibleStaff(state, engId, userId) {
+  var eng = byId(state.engagements, engId);
+  if (!eng) return { ok: false, error: 'Engagement not found.' };
+  eng.noEligibleStaff = null;
+  return { ok: true };
+}
+
+/* Match an imported employee name to an existing staff member, or create a
+   lightweight one so real uploads can be processed end to end (client-side). */
+function ensureStaffByName(state, nm) {
+  nm = (nm || '').trim();
+  var found = state.staff.filter(function (p) { return p.name.toLowerCase() === nm.toLowerCase(); })[0];
+  if (found) return found.id;
+  var id = 's_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  state.staff.push({ id: id, name: nm, grade: 'Staff (imported)', admin: false });
+  return id;
+}
+
+/* Administrator-controlled staff register (#5) */
+function isActive(p) { return p && p.active !== false; }
+function addStaff(state, nm, grade) {
+  nm = (nm || '').trim(); if (!nm) return { ok: false, error: 'Enter a staff name.' };
+  if (state.staff.some(function (p) { return p.name.toLowerCase() === nm.toLowerCase(); })) return { ok: false, error: 'A staff member with that name already exists.' };
+  var id = 's_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+  state.staff.push({ id: id, name: nm, grade: (grade || 'Staff').trim(), admin: false, active: true });
+  return { ok: true, id: id };
+}
+function updateStaff(state, id, patch) {
+  var p = byId(state.staff, id); if (!p) return { ok: false, error: 'Staff not found.' };
+  if (patch.name !== undefined) { var nm = patch.name.trim(); if (!nm) return { ok: false, error: 'Name cannot be empty.' }; if (state.staff.some(function (q) { return q.id !== id && q.name.toLowerCase() === nm.toLowerCase(); })) return { ok: false, error: 'Another staff member already has that name.' }; p.name = nm; }
+  if (patch.grade !== undefined) p.grade = patch.grade.trim();
+  return { ok: true };
+}
+function setStaffActive(state, id, active) { var p = byId(state.staff, id); if (!p) return { ok: false, error: 'Staff not found.' }; p.active = !!active; return { ok: true }; }
+
+/* Resolve an unmatched eligible entry: approve its exclusion, or restore it (#1) */
+function resolveUnmatched(state, engId, cchName, action, userId, reason) {
+  var eng = byId(state.engagements, engId); if (!eng) return { ok: false, error: 'Engagement not found.' };
+  var u = (eng.unmatchedEligible || []).filter(function (x) { return x.cchName === cchName; })[0]; if (!u) return { ok: false, error: 'Entry not found.' };
+  if (action === 'exclude') { if (!reason || !reason.trim()) return { ok: false, error: 'An approved exclusion needs a reason.' }; u.status = 'excluded'; u.reason = reason.trim(); u.by = userId; u.at = nowISO(); return { ok: true }; }
+  if (action === 'restore') { u.status = 'unmatched'; u.reason = null; u.by = null; u.at = null; return { ok: true }; }
+  return { ok: false, error: 'Unknown action.' };
+}
+
+/* client register */
+function addClient(state, nm) {
+  nm = (nm || '').trim();
+  if (!nm) return { ok: false, error: 'Enter a client name.' };
+  if (state.clients.some(function (c) { return c.name.toLowerCase() === nm.toLowerCase(); })) return { ok: false, error: 'That client is already in the register.' };
+  var c = { id: 'c_' + Date.now().toString(36), name: nm };
+  state.clients.push(c);
+  return { ok: true, client: c };
+}
+
+/* =====================================================================
+   SEED DATA - entirely fictional people and clients
+   ===================================================================== */
+function seed() {
+  var staff = [
+    { id: 'p1', name: 'Margaret Hale', grade: 'Partner', admin: false },
+    { id: 'p2', name: 'David Okafor', grade: 'Partner', admin: false },
+    { id: 'm1', name: 'Priya Nair', grade: 'Manager', admin: false },
+    { id: 'm2', name: 'Tom Fletcher', grade: 'Manager', admin: false },
+    { id: 'm3', name: 'Sarah Lindqvist', grade: 'Manager', admin: false },
+    { id: 's1', name: 'James Whitby', grade: 'Senior', admin: false },
+    { id: 's2', name: 'Aisha Rahman', grade: 'Semi-senior', admin: false },
+    { id: 's3', name: 'Leo Martins', grade: 'Junior', admin: false },
+    { id: 's4', name: 'Grace Bennett', grade: 'Junior', admin: false },
+    { id: 's5', name: 'Daniel Osei', grade: 'Semi-senior', admin: false },
+    { id: 'ad', name: 'Karen Doyle (Practice Admin)', grade: 'Administrator', admin: true }
+  ];
+
+  var engagements = [
+    { id: 'e1', client: 'Brightwater Logistics Ltd', entity: 'Brightwater Logistics Ltd', fye: '2025-03-31', managerId: 'm1', partnerId: 'p1', partnerRequired: true, clientCodes: ['BWL'], attestation: { confirmed: true, by: 'm1', at: daysAgo(20) }, rosterChangedAt: daysAgo(2), noEligibleStaff: null },
+    { id: 'e2', client: 'Pennine Care Homes Ltd', entity: 'Pennine Care Homes Ltd', fye: '2026-06-30', managerId: 'm2', partnerId: 'p1', partnerRequired: true, clientCodes: ['PCH'], attestation: { confirmed: true, by: 'm2', at: daysAgo(9) }, rosterChangedAt: daysAgo(11), noEligibleStaff: null },
+    { id: 'e3', client: 'Orchard Retail Group Ltd', entity: 'Orchard Retail Group Ltd', fye: '2025-12-31', managerId: 'm3', partnerId: 'p2', partnerRequired: true, clientCodes: ['ORG'], attestation: { confirmed: false }, rosterChangedAt: daysAgo(40), noEligibleStaff: null },
+    { id: 'e4', client: 'Caldera Insurance Ltd', entity: 'Caldera Insurance Ltd', fye: '2026-03-31', managerId: 'm1', partnerId: 'p2', partnerRequired: true, clientCodes: ['CAL'], attestation: { confirmed: false }, rosterChangedAt: daysAgo(4), noEligibleStaff: null },
+    { id: 'e5', client: 'Harbourview Trading Ltd', entity: 'Harbourview Trading Ltd', fye: '2025-09-30', managerId: 'm3', partnerId: 'p2', partnerRequired: true, clientCodes: ['HVT'], attestation: { confirmed: true, by: 'm3', at: daysAgo(5) }, rosterChangedAt: daysAgo(10), noEligibleStaff: null },
+    { id: 'e6', client: 'Meridian Group Ltd', entity: 'Meridian Group (MER, MERH, MERP)', fye: '2026-03-31', managerId: 'm1', partnerId: 'p2', partnerRequired: true, clientCodes: ['MER', 'MERH', 'MERP'], attestation: { confirmed: false }, rosterChangedAt: null, noEligibleStaff: null }
+  ];
+  engagements.forEach(function (e) { if (!e.importedEligible) e.importedEligible = []; if (!e.importHistory) e.importHistory = []; if (!e.unmatchedEligible) e.unmatchedEligible = []; });
+
+  var clients = engagements.map(function (e) { return { id: 'c_' + e.id, name: e.client }; });
+  clients.push({ id: 'c_extra1', name: 'Northgate Manufacturing Ltd' }); // a client in the register with no current engagement
+
+  var appraisals = [];
+  function make(engId, appraiseeId, appraiserId, hours, status, createdAt, stateSince, fill) {
+    var ap = newAppraisal({ staff: staff, engagements: engagements }, engId, appraiseeId, appraiserId, hours);
+    ap.createdAt = createdAt; ap.stateSince = stateSince || createdAt; ap.status = status;
+    ap.history = [{ at: createdAt, by: appraiserId, action: 'allocated', detail: 'Appraisal allocated' }];
+    if (fill) fill(ap);
+    appraisals.push(ap);
+    return ap;
+  }
+  var fullBudget = function (ap) {
+    ap.budget = [
+      { section: 'Debtors', budgeted: 12, actual: 14, explanation: 'Additional sample items on new customers.' },
+      { section: 'Creditors', budgeted: 8, actual: 7, explanation: 'Fewer exceptions than expected.' },
+      { section: 'Stock', budgeted: 10, actual: 13, explanation: 'Count issues at the second location.' }
+    ];
+  };
+  var staffDone = function (ap) {
+    ap.section2 = { nature: 'Statutory audit fieldwork', tasks: 'Led debtors and stock testing; drafted sections of the file.', selfAssessment: 'Met the budget on most areas; stock ran over due to count issues.' };
+    fullBudget(ap);
+  };
+  var assessDone = function (ap) {
+    ap.section3.ratings = { technical: 'B', professionalism: 'A', commercial: 'B', geton: 'A', judgement: 'B', motivation: 'A', initiative: 'B', completion: 'B', timemgmt: 'C' };
+    ap.section3.comments = { timemgmt: 'Stock section ran over budget; discuss planning next time.' };
+  };
+  var signedComplete = function (staffId, mgrId, ptrId, sStaff, sMgr, sPtr, comp) {
+    return function (ap) {
+      staffDone(ap); assessDone(ap);
+      ap.section4.staffComments = 'Agreed, happy with the feedback.';
+      ap.signoffs.staff = { by: staffId, at: sStaff, version: 1 };
+      ap.signoffs.manager = { by: mgrId, at: sMgr, version: 1 };
+      ap.signoffs.partner = { by: ptrId, at: sPtr, version: 1 };
+      ap.locked = true; ap.completedAt = comp;
+    };
+  };
+
+  /* e1: attested 20d ago; Tom Fletcher added 2d ago -> attestation stale */
+  make('e1', 's3', 'm1', 118, STATES.COMPLETE, daysAgo(30), daysAgo(22), signedComplete('s3', 'm1', 'p1', daysAgo(24), daysAgo(23), daysAgo(22), daysAgo(22)));
+  make('e1', 's4', 'm1', 64, STATES.AWAITING_PARTNER, daysAgo(28), daysAgo(9), function (ap) {
+    staffDone(ap); assessDone(ap); ap.section4.staffComments = 'No further comments.';
+    ap.signoffs.staff = { by: 's4', at: daysAgo(10), version: 1 };
+    ap.signoffs.manager = { by: 'm1', at: daysAgo(9), version: 1 };
+  });
+  make('e1', 'm2', 'p1', 52, STATES.AWAITING_EMPLOYEE, daysAgo(2), daysAgo(2)); // manager appraised as staff, added after attestation
+
+  /* e2: attested + current; mixed progress; an approved exception (leaver) */
+  make('e2', 's2', 'm2', 95, STATES.AWAITING_MANAGER_ASSESSMENT, daysAgo(12), daysAgo(8), function (ap) { staffDone(ap); });
+  make('e2', 's3', 'm2', 48, STATES.AWAITING_EMPLOYEE_ACK, daysAgo(12), daysAgo(5), function (ap) { staffDone(ap); assessDone(ap); });
+  make('e2', 's5', 'm2', 41, STATES.EXCEPTION, daysAgo(12), daysAgo(11), function (ap) {
+    ap.prevStatus = STATES.AWAITING_EMPLOYEE;
+    ap.exception = { reason: 'Left the firm before fieldwork completed; appraisal not practicable.', proposedBy: 'm2', proposedAt: daysAgo(11), approvedBy: 'p1', approvedAt: daysAgo(11) };
+  });
+
+  /* e3: every form complete, roster NEVER attested -> amber */
+  make('e3', 's1', 'm3', 140, STATES.COMPLETE, daysAgo(40), daysAgo(32), signedComplete('s1', 'm3', 'p2', daysAgo(34), daysAgo(33), daysAgo(32), daysAgo(32)));
+  make('e3', 's5', 'm3', 72, STATES.COMPLETE, daysAgo(40), daysAgo(28), signedComplete('s5', 'm3', 'p2', daysAgo(30), daysAgo(29), daysAgo(28), daysAgo(28)));
+
+  /* e4: not attested, early stages */
+  make('e4', 's5', 'm1', 88, STATES.AWAITING_EMPLOYEE, daysAgo(4), daysAgo(4));
+  make('e4', 's1', 'm1', 60, STATES.AWAITING_MANAGER_SIGNOFF, daysAgo(4), daysAgo(1), function (ap) {
+    staffDone(ap); assessDone(ap); ap.section4.staffComments = 'Fine by me.';
+    ap.signoffs.staff = { by: 's1', at: daysAgo(1), version: 1 };
+  });
+
+  /* e5: fully covered and green */
+  make('e5', 's3', 'm3', 110, STATES.COMPLETE, daysAgo(10), daysAgo(2), signedComplete('s3', 'm3', 'p2', daysAgo(4), daysAgo(3), daysAgo(2), daysAgo(2)));
+  make('e5', 's4', 'm3', 55, STATES.COMPLETE, daysAgo(10), daysAgo(2), signedComplete('s4', 'm3', 'p2', daysAgo(4), daysAgo(3), daysAgo(2), daysAgo(2)));
+
+  var notifications = [
+    { id: 'n1', to: 's4', at: daysAgo(3), text: 'Reminder: an ISQM appraisal is awaiting your action.' },
+    { id: 'n2', to: 'm2', at: daysAgo(2), text: 'An ISQM appraisal is awaiting your assessment.' }
+  ];
+
+  return {
+    staff: staff, engagements: engagements, clients: clients, appraisals: appraisals,
+    notifications: notifications, employeeMap: {}, currentUserId: 'm1', view: 'dashboard'
+  };
+}
+
+/* ---- export for Node tests; harmless in the browser ---- */
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    STATES: STATES, STATE_LABEL: STATE_LABEL, STATE_HOLDER: STATE_HOLDER,
+    CRITERIA: CRITERIA, RATINGS: RATINGS, RATING_LABEL: RATING_LABEL, ELIGIBILITY_THRESHOLD: ELIGIBILITY_THRESHOLD,
+    byId: byId, appraisalsFor: appraisalsFor, personName: personName,
+    rolesOnRecord: rolesOnRecord, canView: canView, sectionEditable: sectionEditable,
+    attestationCurrent: attestationCurrent, coverage: coverage, needsRosterAction: needsRosterAction,
+    validateAllocation: validateAllocation, employeeSectionsReady: employeeSectionsReady, assessmentReady: assessmentReady,
+    apply: apply, allocate: allocate, confirmAttestation: confirmAttestation,
+    declareNoEligibleStaff: declareNoEligibleStaff, undoNoEligibleStaff: undoNoEligibleStaff,
+    addClient: addClient, ensureStaffByName: ensureStaffByName, buildSnapshot: buildSnapshot, newAppraisal: newAppraisal,
+    isActive: isActive, addStaff: addStaff, updateStaff: updateStaff, setStaffActive: setStaffActive, resolveUnmatched: resolveUnmatched, seed: seed
+  };
+}
+/* =====================================================================
+   CCH timesheet import engine (pure logic, Node + browser) - v4
+   The platform calculates; the manager confirms. This module aggregates
+   and suggests, but never matches employees, creates staff, or categorises
+   schedules on its own. Those are confirmed in the UI.
+   ===================================================================== */
+
+var WIP_HEADERS = { date: 'Date', employee: 'Employee', clientCode: 'Client Code', job: 'Job/Schedule', hours: 'Hours', status: 'Status', assignment: 'Assignment' };
+var REQUIRED_FIELDS = ['employee', 'hours', 'assignment'];
+var RECOMMENDED_FIELDS = ['clientCode', 'job', 'date'];
+
+function _norm(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase(); }
+function round2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+
+function detectHeader(grid) {
+  for (var r = 0; r < Math.min(grid.length, 15); r++) {
+    var row = grid[r] || [];
+    var map = {};
+    for (var c = 0; c < row.length; c++) { var h = _norm(row[c]); for (var k in WIP_HEADERS) { if (h === _norm(WIP_HEADERS[k]) && map[k] === undefined) map[k] = c; } }
+    if (map.employee !== undefined && map.assignment !== undefined && map.hours !== undefined) { map.entity = 0; map._row = r; return map; }
+  }
+  return null;
+}
+function normaliseEmployee(raw) { var s = String(raw == null ? '' : raw).trim(); if (s.indexOf(',') !== -1) { var p = s.split(','); return (p[1] || '').trim() + ' ' + (p[0] || '').trim(); } return s; }
+function toDate(v) { if (v == null || v === '') return null; if (v instanceof Date) return isNaN(v.getTime()) ? null : v; if (typeof v === 'number') { var d = new Date(Math.round((v - 25569) * 86400 * 1000)); return isNaN(d.getTime()) ? null : d; } var d2 = new Date(String(v)); return isNaN(d2.getTime()) ? null : d2; }
+
+function parseGrid(grid) {
+  var map = detectHeader(grid);
+  if (!map) return { ok: false, error: 'Could not find the header row. A valid CCH export needs columns including Employee, Hours and Assignment.' };
+  var columnsMissing = REQUIRED_FIELDS.filter(function (f) { return map[f] === undefined; });
+  if (columnsMissing.length) return { ok: false, error: 'The report is missing required columns: ' + columnsMissing.map(function (f) { return WIP_HEADERS[f]; }).join(', ') + '.' };
+  var columnsWarn = RECOMMENDED_FIELDS.filter(function (f) { return map[f] === undefined; }).map(function (f) { return WIP_HEADERS[f]; });
+  var records = [], invalidHours = [], blankRows = 0;
+  for (var r = map._row + 1; r < grid.length; r++) {
+    var row = grid[r] || [];
+    var emp = row[map.employee];
+    if (emp == null || String(emp).trim() === '') { if (row.some(function (x) { return x != null && String(x).trim() !== ''; })) blankRows++; continue; }
+    var hraw = row[map.hours], hrs = Number(hraw);
+    var badHours = (hraw === null || hraw === undefined || hraw === '' || isNaN(hrs) || hrs < 0);
+    if (badHours) { invalidHours.push({ row: r + 1, employee: String(emp).trim(), value: hraw }); hrs = 0; }
+    records.push({
+      entityCode: map.entity !== undefined ? String(row[map.entity] == null ? '' : row[map.entity]).trim() : '',
+      clientCode: map.clientCode !== undefined ? String(row[map.clientCode] == null ? '' : row[map.clientCode]).trim() : '',
+      employee: normaliseEmployee(emp), employeeRaw: String(emp).trim(),
+      date: map.date !== undefined ? toDate(row[map.date]) : null,
+      job: String(row[map.job] == null ? '' : row[map.job]), hours: hrs,
+      status: map.status !== undefined ? String(row[map.status] == null ? '' : row[map.status]).trim() : '',
+      assignment: map.assignment !== undefined ? String(row[map.assignment] == null ? '' : row[map.assignment]).trim() : ''
+    });
+  }
+  return { ok: true, records: records, headerRow: map._row + 1, issues: { invalidHours: invalidHours, blankRows: blankRows, columnsWarn: columnsWarn } };
+}
+
+function detectCodes(records) {
+  var audit = records.filter(function (r) { return _norm(r.assignment) === 'audit'; });
+  var byKey = {};
+  audit.forEach(function (r) { var key = (r.entityCode || '') + '|' + (r.clientCode || ''); var e = byKey[key] || (byKey[key] = { entityCode: r.entityCode, clientCode: r.clientCode, hours: 0, employees: {} }); e.hours += r.hours; e.employees[r.employee] = true; });
+  return Object.keys(byKey).map(function (k) { var e = byKey[k]; return { entityCode: e.entityCode, clientCode: e.clientCode, hours: round2(e.hours), employeeCount: Object.keys(e.employees).length }; }).sort(function (a, b) { return b.hours - a.hours; });
+}
+function computePeriod(records) {
+  var dates = records.map(function (r) { return r.date; }).filter(Boolean);
+  if (!dates.length) return 'Not determined';
+  var min = new Date(Math.min.apply(null, dates)), max = new Date(Math.max.apply(null, dates));
+  var mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var a = mon[min.getMonth()] + ' ' + min.getFullYear(), b = mon[max.getMonth()] + ' ' + max.getFullYear();
+  return a === b ? a : a + ' to ' + b;
+}
+
+/* ---- schedule suggestions only (never applied without approval) (#3) ---- */
+var SCHEDULE_MAP = [
+  { canonical: 'Manager review', patterns: ['manager review'] },
+  { canonical: 'Clearing review points', patterns: ['clearing review', 'review points', 'clearance'] },
+  { canonical: 'Preparation', patterns: ['preparation', 'file prep', 'prep '] },
+  { canonical: 'Debtors', patterns: ['debtor'] }, { canonical: 'Creditors', patterns: ['creditor'] },
+  { canonical: 'Bank and cash', patterns: ['bank', 'cash'] }, { canonical: 'Tangible fixed assets', patterns: ['tangible', 'fixed asset'] },
+  { canonical: 'Investments', patterns: ['investment'] }, { canonical: 'Equity', patterns: ['equity'] },
+  { canonical: 'Cost of sales', patterns: ['cost of sales'] }, { canonical: 'Wages', patterns: ['wages', 'payroll'] },
+  { canonical: 'Administrative expenses', patterns: ['admin expenses', 'administrative expenses'] }, { canonical: 'VAT', patterns: ['vat'] },
+  { canonical: 'Taxation', patterns: ['taxation'] }, { canonical: 'Income', patterns: ['income', 'turnover', 'revenue'] },
+  { canonical: 'Related party transactions', patterns: ['related party'] }, { canonical: 'Journals', patterns: ['journal'] },
+  { canonical: 'Subsequent events', patterns: ['subsequent'] }, { canonical: 'Opening balances', patterns: ['opening balance'] },
+  { canonical: 'Planning', patterns: ['planning'] }, { canonical: 'Completion', patterns: ['completion'] },
+  { canonical: 'Sample selection', patterns: ['sample selection'] }, { canonical: 'Fieldwork', patterns: ['fieldwork'] },
+  { canonical: 'Review', patterns: ['review'] }, { canonical: 'Obtaining client information', patterns: ['obtaining client', 'client info'] },
+  { canonical: 'Client issues', patterns: ['client issue', 'client discussion'] }, { canonical: 'Training', patterns: ['training'] },
+  { canonical: 'Travel', patterns: ['travel'] }, { canonical: 'Audit logistics', patterns: ['logistics'] }, { canonical: 'Administration', patterns: ['admin'] }
+];
+function normaliseSchedule(raw) {
+  var s = String(raw == null ? '' : raw).trim();
+  s = s.replace(/^\s*\d{4}\s*[-:]?\s*/, '');
+  var m = s.match(/^(.{1,6}?)\s*-\s*(.+)$/);
+  if (m && /^[A-Za-z0-9&?\s]{1,6}$/.test(m[1].trim())) s = m[2];
+  return s.replace(/\s+/g, ' ').trim();
+}
+function suggestSection(raw) {
+  var original = String(raw == null ? '' : raw).trim();
+  if (/^\d{4}\s*[-:]?\s*$/.test(original)) return { canonical: null, reason: 'year-only' };
+  var normd = normaliseSchedule(raw); if (normd === '') return { canonical: null, reason: 'blank' };
+  var low = normd.toLowerCase();
+  for (var i = 0; i < SCHEDULE_MAP.length; i++) { for (var p = 0; p < SCHEDULE_MAP[i].patterns.length; p++) { if (low.indexOf(SCHEDULE_MAP[i].patterns[p]) !== -1) return { canonical: SCHEDULE_MAP[i].canonical, reason: 'matched' }; } }
+  return { canonical: null, reason: 'unmatched' };
+}
+/* kept for compatibility with tests: returns a suggestion wrapper */
+function mapSchedule(raw) { var s = suggestSection(raw); var normd = normaliseSchedule(raw); var original = String(raw == null ? '' : raw).trim(); var yearOnly = /^\d{4}\s*[-:]?\s*$/.test(original); return { canonical: s.canonical, matched: !!s.canonical, reason: s.reason, normalised: (yearOnly || normd === '') ? 'Unspecified (' + ((original.match(/\d{4}/) || ['blank'])[0]) + ')' : normd }; }
+
+/* =====================================================================
+   IMPORT RUN - per CCH employee name, original schedule descriptions kept
+   ===================================================================== */
+function runImport(records, opts) {
+  opts = opts || {};
+  var threshold = opts.threshold == null ? 37.5 : opts.threshold;
+  var codes = (opts.clientCodes || []).map(function (c) { return String(c).trim().toLowerCase(); });
+  var audit = records.filter(function (r) { return _norm(r.assignment) === 'audit'; });
+  function inScope(r) { if (!codes.length) return true; return codes.indexOf(String(r.clientCode).toLowerCase()) !== -1 || codes.indexOf(String(r.entityCode).toLowerCase()) !== -1; }
+  var matched = audit.filter(inScope), excludedRows = audit.filter(function (r) { return !inScope(r); });
+
+  var emps = {}, entities = {}, schedules = {};
+  matched.forEach(function (r) {
+    var e = emps[r.employee] || (emps[r.employee] = { name: r.employee, raw: r.employeeRaw, hours: 0, schedules: {} });
+    e.hours += r.hours;
+    var desc = String(r.job).trim() || '(no description)';
+    e.schedules[desc] = (e.schedules[desc] || 0) + r.hours;
+    var sg = schedules[desc] || (schedules[desc] = { desc: desc, hours: 0, suggested: null, reason: null });
+    sg.hours += r.hours; if (sg.suggested === null) { var s = suggestSection(desc); sg.suggested = s.canonical; sg.reason = s.reason; }
+    var ek = (r.entityCode || r.clientCode || 'unknown');
+    var en = entities[ek] || (entities[ek] = { entityCode: r.entityCode, clientCode: r.clientCode, hours: 0, employees: {} });
+    en.hours += r.hours; en.employees[r.employee] = true;
+  });
+
+  var employees = Object.keys(emps).map(function (k) {
+    var e = emps[k]; var sum = 0; Object.keys(e.schedules).forEach(function (d) { sum += e.schedules[d]; e.schedules[d] = round2(e.schedules[d]); });
+    e.hours = round2(e.hours); e.eligible = e.hours > threshold; e.reconciled = Math.abs(round2(sum) - e.hours) < 0.01; return e;
+  }).sort(function (a, b) { return b.hours - a.hours; });
+
+  var totalHours = round2(matched.reduce(function (a, b) { return a + b.hours; }, 0));
+  var entityList = Object.keys(entities).map(function (k) { var en = entities[k]; return { entityCode: en.entityCode, clientCode: en.clientCode, hours: round2(en.hours), employeeCount: Object.keys(en.employees).length }; }).sort(function (a, b) { return b.hours - a.hours; });
+  var scheduleList = Object.keys(schedules).map(function (k) { var s = schedules[k]; return { desc: s.desc, hours: round2(s.hours), suggested: s.suggested, reason: s.reason }; }).sort(function (a, b) { return b.hours - a.hours; });
+  var exCodes = {}; excludedRows.forEach(function (r) { var k = (r.entityCode || r.clientCode); exCodes[k] = (exCodes[k] || 0) + r.hours; });
+  var excludedList = Object.keys(exCodes).map(function (k) { return { code: k, hours: round2(exCodes[k]) }; }).sort(function (a, b) { return b.hours - a.hours; });
+
+  return {
+    totalHours: totalHours, employeeCount: employees.length, eligibleCount: employees.filter(function (e) { return e.eligible; }).length,
+    employees: employees, entities: entityList, schedules: scheduleList, excluded: excludedList, auditRowCount: matched.length,
+    grandReconciled: Math.abs(employees.reduce(function (a, e) { var s = 0; Object.keys(e.schedules).forEach(function (d) { s += e.schedules[d]; }); return a + s; }, 0) - totalHours) < 0.05
+  };
+}
+
+/* =====================================================================
+   MANAGER-CONFIRMED AGGREGATION (#2)
+   cchToStaff: { cchName: staffId | '' (exclude) }. Groups by chosen staff,
+   so multiple CCH name variations for one person aggregate. Eligibility is
+   decided here, after mapping, not in runImport.
+   ===================================================================== */
+function aggregateByStaff(importResult, cchToStaff, threshold) {
+  threshold = threshold == null ? 37.5 : threshold;
+  var byStaff = {};
+  importResult.employees.forEach(function (e) {
+    var sid = cchToStaff[e.name]; if (!sid) return;
+    var g = byStaff[sid] || (byStaff[sid] = { staffId: sid, hours: 0, schedules: {}, cchNames: [] });
+    g.hours += e.hours; g.cchNames.push(e.name);
+    Object.keys(e.schedules).forEach(function (d) { g.schedules[d] = (g.schedules[d] || 0) + e.schedules[d]; });
+  });
+  return Object.keys(byStaff).map(function (sid) { var g = byStaff[sid]; g.hours = round2(g.hours); Object.keys(g.schedules).forEach(function (d) { g.schedules[d] = round2(g.schedules[d]); }); g.eligible = g.hours > threshold; return g; }).sort(function (a, b) { return b.hours - a.hours; });
+}
+
+function schedulesEqual(a, b) { a = a || {}; b = b || {}; var keys = {}; Object.keys(a).forEach(function (k) { keys[k] = 1; }); Object.keys(b).forEach(function (k) { keys[k] = 1; }); return Object.keys(keys).every(function (k) { return Math.abs((a[k] || 0) - (b[k] || 0)) < 0.01; }); }
+
+/* Re-import reconciliation by matched staff id (#7). */
+function reconcileByStaff(groupedEligible, existingAppraisals) {
+  var res = { fresh: [], changed: [], unchanged: [], ineligibleExisting: [] }, seen = {};
+  groupedEligible.forEach(function (g) {
+    var ex = existingAppraisals.filter(function (a) { return a.appraiseeId === g.staffId && a.status !== 'exception'; })[0];
+    if (ex) {
+      seen[g.staffId] = true;
+      var ph = ex.importData ? ex.importData.hours : ex.hours;
+      var ps = ex.importData ? ex.importData.schedules : null;
+      var hc = Math.abs((ph || 0) - g.hours) >= 0.01, sc = ps ? !schedulesEqual(ps, g.schedules) : false;
+      if (hc || sc) res.changed.push({ group: g, existing: ex, oldHours: ph, newHours: g.hours, hoursChanged: hc, sectionsChanged: sc });
+      else res.unchanged.push({ group: g, existing: ex });
+    } else res.fresh.push({ group: g });
+  });
+  existingAppraisals.forEach(function (a) { if (a.status === 'exception') return; if (!seen[a.appraiseeId] && !groupedEligible.some(function (g) { return g.staffId === a.appraiseeId; })) res.ineligibleExisting.push({ existing: a }); });
+  return res;
+}
+
+/* Build budget rows from a confirmed group. descToSection combines/relabels
+   descriptions where the manager approved it; otherwise the original
+   description is kept. Imported actuals are locked (#5). */
+/* One row per original CCH description. Imported actuals are locked; each
+   row keeps its original source description(s) so staff can rename/combine
+   while the originals are preserved (#schedules-on-form). */
+function budgetRowsFromGroup(group) {
+  return Object.keys(group.schedules).sort().map(function (s) { return { section: s, budgeted: '', actual: round2(group.schedules[s]), explanation: '', locked: true, sources: [s] }; });
+}
+function budgetRowsFromImport(emp) { return budgetRowsFromGroup(emp); }
+
+function budgetActualTotal(rows) { return round2((rows || []).reduce(function (a, b) { return a + (Number(b.actual) || 0); }, 0)); }
+
+/* Combine selected imported rows into the first; sums actuals, concatenates
+   original sources, keeps the first row's label. Total is preserved. */
+function combineBudgetRows(rows, idxs) {
+  idxs = (idxs || []).slice().sort(function (a, b) { return a - b; });
+  if (idxs.length < 2) return rows;
+  var first = rows[idxs[0]];
+  for (var i = 1; i < idxs.length; i++) {
+    var r = rows[idxs[i]];
+    first.actual = round2((Number(first.actual) || 0) + (Number(r.actual) || 0));
+    first.sources = (first.sources || [first.section]).concat(r.sources || [r.section]);
+    if (String(first.budgeted).trim() === '' && String(r.budgeted).trim() !== '') first.budgeted = r.budgeted;
+    if (r.explanation && String(r.explanation).trim() !== '') first.explanation = (first.explanation ? first.explanation + '; ' : '') + r.explanation;
+  }
+  return rows.filter(function (row, i) { return idxs.indexOf(i) === 0 || idxs.indexOf(i) === -1; });
+}
+
+/* Merge new import rows into existing budget, preserving manual budgeted
+   hours and explanations by source description; imported actuals stay locked
+   (#2, #5). Returns rows keyed on the new import's original descriptions. */
+function mergeImportBudget(existingBudget, newRows) {
+  existingBudget = existingBudget || [];
+  function manualFor(desc) { // find existing manual budgeted/explanation that covered this source
+    for (var i = 0; i < existingBudget.length; i++) { var b = existingBudget[i]; var srcs = b.sources || [b.section]; if (srcs.indexOf(desc) !== -1 && (String(b.budgeted).trim() !== '' || (b.explanation && String(b.explanation).trim() !== ''))) return b; }
+    return null;
+  }
+  var merged = (newRows || []).map(function (r) { var m = manualFor((r.sources || [r.section])[0]); return { section: r.section, budgeted: m ? m.budgeted : '', actual: r.actual, explanation: m ? (m.explanation || '') : '', locked: true, sources: (r.sources || [r.section]).slice() }; });
+  existingBudget.forEach(function (b) { if (!b.locked && (String(b.budgeted).trim() !== '' || (b.explanation && String(b.explanation).trim() !== ''))) merged.push({ section: b.section, budgeted: b.budgeted, actual: b.actual || '', explanation: b.explanation || '', locked: false, sources: b.sources || [b.section] }); });
+  return merged;
+}
+
+function buildImportData(group, source, period) { return { hours: group.hours, schedules: JSON.parse(JSON.stringify(group.schedules)), cchNames: (group.cchNames || []).slice(), source: source || '', importedAt: new Date().toISOString(), period: period || '' }; }
+
+/* =====================================================================
+   ANONYMISED SAMPLE GRID (fictional)
+   ===================================================================== */
+function sampleWipGrid() {
+  var header = ['Checked', 'Date', 'Employee', 'Client Code', 'Code', 'Comment', 'Job/Schedule', 'Units', 'Hours', 'Std Charge', 'Charge', 'Unbilled WIP', 'Status', 'Assignment'];
+  var grid = [[], [], [], header];
+  function row(entity, emp, code, job, hours, assign) { grid.push([entity, '2026-02-10', emp, code, 'Tm', '', job, 0, hours, 0, 0, 0, 'Posted', assign]); }
+  row('MER', 'Osei, Daniel', '60001', '2026 - C - Planning', 20, 'Audit');
+  row('MERH', 'Osei, Daniel', '60002', '2026 - J - Debtors', 18.5, 'Audit');
+  row('MER', 'Osei, Daniel', '60001', '2026 - L - Creditors', 15, 'Audit');
+  row('MERP', 'Osei, Daniel', '60003', '2026- A & B - Completion', 22.25, 'Audit');
+  row('MER', 'Osei, Daniel', '60001', '2026 - Sample selection', 18, 'Audit');
+  row('MERH', 'Osei, Daniel', '60002', '2024:K-Bank and cash', 12, 'Audit');
+  row('MER', 'Osei, Daniel', '60001', '2026 - Clearing review points', 10.5, 'Audit');
+  row('MER', 'Osei, Daniel', '60001', '2023', 7.25, 'Audit');
+  row('MER', 'Osei, Daniel', '60001', '2026 - Accounts prep', 40, 'Accountancy');
+  row('MER', 'Rahman, Aisha', '60001', '2026 - Q - Income', 24, 'Audit');
+  row('MERH', 'Rahman, Aisha', '60002', '2026 - K - Bank and cash', 16.5, 'Audit');
+  row('MERP', 'Rahman, Aisha', '60003', '2026 - U - VAT', 9, 'Audit');
+  row('MER', 'Rahman, Aisha', '60001', '2026 - Fieldwork - Manager review', 20.1, 'Audit');
+  row('MER', 'Rahman, Aisha', '60001', '2026 - Training', 12.4, 'Audit');
+  row('MER', 'Whitby, James', '60001', '2026 - Fieldwork - Manager review', 28, 'Audit');
+  row('MERH', 'Whitby, James', '60002', '2026 - F - Tangible fixed assets', 11.5, 'Audit');
+  row('MER', 'Whitby, James', '60001', '2026 - Admin', 6, 'Audit');
+  row('MER', 'Bennett, Grace', '60001', '2026 - J - Debtors', 14, 'Audit');
+  row('MERH', 'Bennett, Grace', '60002', '2026 - Sample selection', 8, 'Audit');
+  row('MER', 'Martins, Leo', '60001', '2026 - Training', 5, 'Audit');
+  row('ZZZ', 'Osei, Daniel', '99999', '2026 - J - Debtors', 50, 'Audit');
+  return grid;
+}
+var SAMPLE_CLIENT_CODES = ['MER', 'MERH', 'MERP'];
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    WIP_HEADERS: WIP_HEADERS, detectHeader: detectHeader, normaliseEmployee: normaliseEmployee, parseGrid: parseGrid,
+    detectCodes: detectCodes, computePeriod: computePeriod, toDate: toDate,
+    SCHEDULE_MAP: SCHEDULE_MAP, normaliseSchedule: normaliseSchedule, suggestSection: suggestSection, mapSchedule: mapSchedule,
+    runImport: runImport, aggregateByStaff: aggregateByStaff, reconcileByStaff: reconcileByStaff, schedulesEqual: schedulesEqual,
+    budgetRowsFromGroup: budgetRowsFromGroup, budgetRowsFromImport: budgetRowsFromImport, mergeImportBudget: mergeImportBudget, buildImportData: buildImportData,
+    budgetActualTotal: budgetActualTotal, combineBudgetRows: combineBudgetRows,
+    sampleWipGrid: sampleWipGrid, SAMPLE_CLIENT_CODES: SAMPLE_CLIENT_CODES, round2: round2
+  };
+}
+/* =====================================================================
+   ISQM Staff Appraisal Platform - prototype interface (v2)
+   Vanilla JS over the engine functions. In-memory state for the session.
+   ===================================================================== */
+
+var state = seed();
+var ui = { confirm: null, prompt: null, filters: { engText: '', engCov: 'all', firmText: '' } };
+
+function $(s, r) { return (r || document).querySelector(s); }
+function esc(s) { if (s === null || s === undefined) return ''; return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function fmtDate(iso) { if (!iso) return ''; var d = new Date(iso); if (isNaN(d)) return esc(iso); return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
+function fmtDateTime(iso) { if (!iso) return ''; var d = new Date(iso); return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+function name(id) { return esc(personName(state, id)); }
+function cu() { return byId(state.staff, state.currentUserId); }
+function ageDays(iso) { return Math.floor((Date.now() - new Date(iso).getTime()) / 864e5); }
+function ageLabel(ap) {
+  if (ap.status === STATES.COMPLETE || ap.status === STATES.EXCEPTION) return '';
+  var d = ageDays(ap.stateSince); return d <= 0 ? 'Today' : d + (d === 1 ? ' day' : ' days');
+}
+
+function isManagerAnywhere(uid) { return state.engagements.some(function (e) { return e.managerId === uid; }); }
+function isPartnerAnywhere(uid) { return state.engagements.some(function (e) { return e.partnerId === uid; }); }
+function isAdmin(uid) { var u = byId(state.staff, uid); return !!(u && u.admin); }
+
+function statusChip(status) {
+  var cls = 'chip';
+  if (status === STATES.COMPLETE) cls += ' chip-good';
+  else if (status === STATES.EXCEPTION) cls += ' chip-muted';
+  else if (status === STATES.EXCEPTION_PENDING) cls += ' chip-warn';
+  else cls += ' chip-open';
+  return '<span class="' + cls + '">' + esc(STATE_LABEL[status]) + '</span>';
+}
+function coverageChip(cv) {
+  var map = { covered: 'chip-good', in_progress: 'chip-open', unconfirmed: 'chip-warn', no_roster: 'chip-muted' };
+  return '<span class="chip ' + (map[cv.state] || 'chip-muted') + '">' + esc(cv.label) + '</span>';
+}
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+function render() { renderTopbar(); renderNav(); renderMain(); renderOverlay(); applyFilters(); }
+
+function renderTopbar() {
+  var opts = state.staff.map(function (p) { return '<option value="' + p.id + '"' + (p.id === state.currentUserId ? ' selected' : '') + '>' + esc(p.name) + ' - ' + esc(p.grade) + '</option>'; }).join('');
+  $('#topbar').innerHTML =
+    '<img src="logo.png" alt="Lopian Gross Barnett & Co" class="logo">' +
+    '<div class="brand">Audit Hub <span class="brand-sub">ISQM Appraisals</span></div>' +
+    '<span class="env-badge" title="Prototype on fictional data">PROTOTYPE</span>' +
+    '<div class="topbar-right">' +
+      '<label class="viewas">Viewing as<select id="userSelect">' + opts + '</select></label>' +
+      '<button class="btn btn-subtle" data-action="reset">Reset data</button>' +
+    '</div>';
+}
+
+function renderNav() {
+  var uid = state.currentUserId;
+  var items = [{ k: 'dashboard', label: 'Dashboard' }, { k: 'myappraisals', label: 'My appraisals' }];
+  if (isManagerAnywhere(uid) || isPartnerAnywhere(uid) || isAdmin(uid)) { items.push({ k: 'engagements', label: 'Engagements' }); items.push({ k: 'clients', label: 'Clients' }); }
+  if (isPartnerAnywhere(uid) || isAdmin(uid)) items.push({ k: 'firm', label: 'Firm overview' });
+  if (isAdmin(uid)) items.push({ k: 'staff', label: 'Staff register' });
+  items.push({ k: 'notifications', label: 'Notifications' });
+  var view = state.view === 'engagement' ? 'engagements' : state.view;
+  $('#nav').innerHTML = items.map(function (it) { return '<a class="nav-item' + (view === it.k ? ' active' : '') + '" data-action="nav" data-view="' + it.k + '">' + esc(it.label) + '</a>'; }).join('');
+}
+
+function renderMain() {
+  var m = $('#main');
+  switch (state.view) {
+    case 'dashboard': m.innerHTML = viewDashboard(); break;
+    case 'myappraisals': m.innerHTML = viewMyAppraisals(); break;
+    case 'engagements': m.innerHTML = viewEngagements(); break;
+    case 'engagement': m.innerHTML = viewEngagementDetail(state.currentEngagementId); break;
+    case 'clients': m.innerHTML = viewClients(); break;
+    case 'staff': m.innerHTML = viewStaffRegister(); break;
+    case 'firm': m.innerHTML = viewFirm(); break;
+    case 'notifications': m.innerHTML = viewNotifications(); break;
+    default: m.innerHTML = viewDashboard();
+  }
+}
+
+/* ---------- DASHBOARD ---------- */
+function asAppraisee(uid) { return state.appraisals.filter(function (a) { return a.appraiseeId === uid; }); }
+function asAppraiser(uid) { return state.appraisals.filter(function (a) { return a.appraiserId === uid; }); }
+function myEngagements(uid) { return state.engagements.filter(function (e) { return e.managerId === uid; }); }
+function myPartnerEngagements(uid) { return state.engagements.filter(function (e) { return e.partnerId === uid; }); }
+
+function viewDashboard() {
+  var uid = state.currentUserId, u = cu();
+  var html = '<div class="page-head"><h1>Dashboard</h1><p class="lead">Signed in as ' + esc(u.name) + '. This view shows only what ' + esc(u.name.split(' ')[0]) + ' is responsible for.</p></div>';
+
+  var queue = state.appraisals.filter(function (a) {
+    if (a.status === STATES.COMPLETE || a.status === STATES.EXCEPTION) return false;
+    var r = rolesOnRecord(state, a, uid), holder = STATE_HOLDER[a.status];
+    if (holder === 'appraisee' && r.appraisee) return true;
+    if (holder === 'appraiser' && r.appraiser) return true;
+    if (holder === 'manager' && r.manager) return true;
+    if (holder === 'partner' && r.partner) return true;
+    return false;
+  }).sort(function (a, b) { return a.stateSince < b.stateSince ? -1 : 1; });
+
+  html += '<div class="tiles">' +
+    tile(queue.length, 'Awaiting your action', queue.length ? 'warn' : 'good') +
+    tile(asAppraisee(uid).length, 'Your own appraisals') +
+    (isManagerAnywhere(uid) ? tile(myEngagements(uid).length, 'Engagements you manage') : '') +
+    (isPartnerAnywhere(uid) ? tile(myPartnerEngagements(uid).length, 'Engagements you lead') : '') +
+    '</div>';
+
+  html += '<section class="panel"><div class="panel-head"><h2>Awaiting your action</h2></div>';
+  html += queue.length ? appraisalTable(queue, { showEngagement: true, showAge: true }) : emptyState('Nothing is waiting on you right now.');
+  html += '</section>';
+
+  if (isManagerAnywhere(uid)) {
+    var engs = myEngagements(uid);
+    html += '<section class="panel"><div class="panel-head"><h2>Your engagements</h2><a class="btn btn-subtle" data-action="nav" data-view="engagements">Open engagements</a></div>';
+    html += '<table class="data"><thead><tr><th>Client</th><th>Year end</th><th>Coverage</th><th>Roster</th><th></th></tr></thead><tbody>';
+    engs.forEach(function (e) {
+      var cv = coverage(state, e);
+      html += '<tr><td>' + esc(e.client) + '</td><td>' + fmtDate(e.fye) + '</td><td>' + coverageChip(cv) + '</td>' +
+        '<td>' + cv.completeCount + '/' + cv.requiredCount + ' complete' + (cv.exceptionCount ? ', ' + cv.exceptionCount + ' exception' : '') + (cv.pendingExceptionCount ? ', ' + cv.pendingExceptionCount + ' pending' : '') + '</td>' +
+        '<td class="right"><button class="btn btn-subtle" data-action="open-engagement" data-id="' + e.id + '">View</button></td></tr>';
+    });
+    html += '</tbody></table></section>';
+  }
+  return html;
+}
+function tile(n, label, tone) { return '<div class="tile' + (tone ? ' tile-' + tone : '') + '"><div class="tile-n">' + n + '</div><div class="tile-l">' + esc(label) + '</div></div>'; }
+
+/* ---------- MY APPRAISALS ---------- */
+function viewMyAppraisals() {
+  var uid = state.currentUserId;
+  var html = '<div class="page-head"><h1>My appraisals</h1><p class="lead">Appraisals where you are the person being appraised, or the appraiser.</p></div>';
+  html += '<section class="panel"><div class="panel-head"><h2>As appraisee</h2></div>';
+  html += asAppraisee(uid).length ? appraisalTable(asAppraisee(uid), { showEngagement: true, showAge: true }) : emptyState('You have no appraisals to complete.');
+  html += '</section>';
+  html += '<section class="panel"><div class="panel-head"><h2>As appraiser</h2></div>';
+  html += asAppraiser(uid).length ? appraisalTable(asAppraiser(uid), { showEngagement: true, showAge: true }) : emptyState('You are not assigned as appraiser on any engagement.');
+  html += '</section>';
+  return html;
+}
+
+function appraisalTable(list, opts) {
+  opts = opts || {};
+  var rows = list.map(function (a) {
+    var eng = byId(state.engagements, a.engagementId);
+    return '<tr>' +
+      (opts.showEngagement ? '<td>' + esc(eng.client) + '<span class="sub">YE ' + fmtDate(eng.fye) + '</span></td>' : '') +
+      '<td>' + name(a.appraiseeId) + '<span class="sub">' + esc((byId(state.staff, a.appraiseeId) || {}).grade || '') + '</span></td>' +
+      '<td>' + name(a.appraiserId) + '</td>' +
+      '<td>' + statusChip(a.status) + (a.version > 1 ? ' <span class="ver">v' + a.version + '</span>' : '') + (a.reviewFlag ? ' <span class="chip chip-warn">Review flag</span>' : '') + '</td>' +
+      (opts.showAge ? '<td class="age">' + esc(ageLabel(a)) + '</td>' : '') +
+      '<td class="right"><button class="btn btn-primary btn-sm" data-action="open-appraisal" data-id="' + a.id + '">Open</button></td></tr>';
+  }).join('');
+  return '<table class="data"><thead><tr>' +
+    (opts.showEngagement ? '<th>Engagement</th>' : '') +
+    '<th>Appraisee</th><th>Appraiser</th><th>Status</th>' + (opts.showAge ? '<th>Awaiting</th>' : '') + '<th></th></tr></thead><tbody>' + rows + '</tbody></table>';
+}
+
+/* ---------- ENGAGEMENTS ---------- */
+function visibleEngagements(uid) { if (isAdmin(uid)) return state.engagements.slice(); return state.engagements.filter(function (e) { return e.managerId === uid || e.partnerId === uid; }); }
+
+function viewEngagements() {
+  var uid = state.currentUserId, engs = visibleEngagements(uid);
+  var html = '<div class="page-head"><h1>Engagements</h1><p class="lead">Engagements you manage or lead as partner. Coverage reflects the whole engagement, not just the forms created.</p></div>';
+  html += '<div class="toolbar">';
+  if (isManagerAnywhere(uid) || isAdmin(uid)) html += '<button class="btn btn-primary" data-action="new-engagement">New engagement</button>';
+  html += '<div class="toolbar-filters">' +
+    '<input type="text" id="engFilterText" class="filter-input" placeholder="Search client, manager or partner" value="' + esc(ui.filters.engText) + '">' +
+    '<select id="engCovFilter" class="filter-input">' +
+      ['all', 'covered', 'in_progress', 'unconfirmed', 'no_roster'].map(function (v) {
+        var lbl = { all: 'All coverage', covered: 'Covered', in_progress: 'In progress', unconfirmed: 'Needs confirmation', no_roster: 'No roster' }[v];
+        return '<option value="' + v + '"' + (ui.filters.engCov === v ? ' selected' : '') + '>' + lbl + '</option>';
+      }).join('') +
+    '</select></div></div>';
+  if (!engs.length) { html += emptyState('No engagements assigned to you.'); return html; }
+
+  html += '<table class="data" id="engTable"><thead><tr><th>Client</th><th>Year end</th><th>Manager</th><th>Partner</th><th>Coverage</th><th>Attestation</th><th></th></tr></thead><tbody>';
+  engs.forEach(function (e) {
+    var cv = coverage(state, e);
+    var searchStr = (e.client + ' ' + personName(state, e.managerId) + ' ' + personName(state, e.partnerId)).toLowerCase();
+    html += '<tr data-search="' + esc(searchStr) + '" data-cov="' + cv.state + '">' +
+      '<td><strong>' + esc(e.client) + '</strong></td><td>' + fmtDate(e.fye) + '</td>' +
+      '<td>' + name(e.managerId) + '</td><td>' + name(e.partnerId) + '</td>' +
+      '<td>' + coverageChip(cv) + '<span class="sub">' + cv.completeCount + '/' + cv.requiredCount + ' complete' + (cv.exceptionCount ? ', ' + cv.exceptionCount + ' exc.' : '') + '</span></td>' +
+      '<td>' + attestationBadge(e, cv) + '</td>' +
+      '<td class="right"><button class="btn btn-subtle" data-action="open-engagement" data-id="' + e.id + '">Open</button></td></tr>';
+  });
+  html += '</tbody></table>';
+  return html;
+}
+function attestationBadge(e, cv) {
+  if (cv.noEligibleStaff) return '<span class="chip chip-good">No eligible staff</span>';
+  if (!e.attestation || !e.attestation.confirmed) return '<span class="chip chip-warn">Not confirmed</span>';
+  if (!cv.attestationCurrent) return '<span class="chip chip-warn">Needs re-confirming</span>';
+  return '<span class="chip chip-good">Confirmed</span><span class="sub">' + fmtDate(e.attestation.at) + '</span>';
+}
+
+/* ---------- ENGAGEMENT DETAIL ---------- */
+function viewEngagementDetail(engId) {
+  var e = byId(state.engagements, engId);
+  if (!e) return emptyState('Engagement not found.');
+  var uid = state.currentUserId, cv = coverage(state, e), canManage = e.managerId === uid || isAdmin(uid);
+
+  var html = '<div class="crumb"><a data-action="nav" data-view="engagements">Engagements</a> / ' + esc(e.client) + '</div>';
+  var codesTxt = (e.clientCodes && e.clientCodes.length) ? e.clientCodes.join(', ') : 'none mapped';
+  html += '<div class="page-head"><h1>' + esc(e.client) + '</h1><p class="lead">Year end ' + fmtDate(e.fye) + '. Manager ' + name(e.managerId) + ', partner ' + name(e.partnerId) + '. Partner sign-off ' + (e.partnerRequired ? 'required' : 'not required') + '. CCH client codes: ' + esc(codesTxt) + '.</p></div>';
+
+  html += '<section class="panel coverage-panel"><div class="panel-head"><h2>Coverage</h2>' + coverageChip(cv) + '</div>';
+  html += '<div class="cov-grid">' + covStat(cv.requiredCount, 'Eligible staff (roster)') + covStat(cv.completeCount, 'Appraisals complete') + covStat(cv.requiredCount - cv.completeCount, 'Still outstanding') + covStat(cv.exceptionCount, 'Documented exceptions') + (cv.pendingExceptionCount ? covStat(cv.pendingExceptionCount, 'Exceptions pending approval') : '') + (cv.missingAllocationCount ? covStat(cv.missingAllocationCount, 'Eligible, not allocated') : '') + '</div>';
+  if (cv.missingAllocationCount > 0) {
+    html += '<div class="attest-row"><div><strong>Unallocated eligible staff.</strong> ' + cv.missingAllocationNames.map(esc).join(', ') + ' were identified as eligible but have no appraisal. The engagement cannot be covered until each is allocated or documented as an exception.</div>' + (canManage ? '<button class="btn btn-primary" data-action="allocate" data-id="' + e.id + '">Allocate manually</button>' : '') + '</div>';
+  }
+  var unmatchedU = (e.unmatchedEligible || []).filter(function (u) { return u.status === 'unmatched'; });
+  var excludedU = (e.unmatchedEligible || []).filter(function (u) { return u.status === 'excluded'; });
+  if (unmatchedU.length) {
+    html += '<div class="attest-row"><div><strong>Unmatched eligible staff.</strong> ' + unmatchedU.map(function (u) { return esc(u.cchName) + ' (' + u.hours + 'h)'; }).join(', ') + ' are in the eligible population from the import but are not matched to a platform staff member. Match them by re-importing, or approve their exclusion. Coverage is blocked until resolved.</div>' + (canManage ? '<div class="foot-btns">' + unmatchedU.map(function (u) { return '<button class="btn btn-danger btn-sm" data-action="exclude-unmatched" data-eng="' + e.id + '" data-name="' + esc(u.cchName) + '">Exclude ' + esc(u.cchName.split(',')[0]) + '</button>'; }).join('') + '</div>' : '') + '</div>';
+  }
+  if (excludedU.length) {
+    html += '<div class="attest-row"><div><strong>Approved exclusions.</strong> ' + excludedU.map(function (u) { return esc(u.cchName) + (u.reason ? ' (' + esc(u.reason) + ')' : ''); }).join('; ') + '.</div>' + (canManage ? '<div class="foot-btns">' + excludedU.map(function (u) { return '<button class="btn btn-subtle btn-sm" data-action="restore-unmatched" data-eng="' + e.id + '" data-name="' + esc(u.cchName) + '">Restore ' + esc(u.cchName.split(',')[0]) + '</button>'; }).join('') + '</div>' : '') + '</div>';
+  }
+
+  if (cv.rosterSize === 0) {
+    html += '<div class="attest-row"><div><strong>Roster.</strong> ' +
+      (cv.noEligibleStaff ? 'Declared as having no eligible staff by ' + name(e.noEligibleStaff.by) + ' on ' + fmtDate(e.noEligibleStaff.at) + '.' + (e.noEligibleStaff.reason ? ' Reason: ' + esc(e.noEligibleStaff.reason) : '') : 'No staff allocated yet. If nobody worked more than ' + ELIGIBILITY_THRESHOLD + ' hours, the manager can declare that there are no eligible staff.') + '</div>';
+    if (canManage) html += cv.noEligibleStaff ? '<button class="btn btn-secondary" data-action="undo-noeligible" data-id="' + e.id + '">Undo declaration</button>' : '<button class="btn btn-primary" data-action="declare-noeligible" data-id="' + e.id + '">Declare no eligible staff</button>';
+    html += '</div>';
+  } else {
+    html += '<div class="attest-row"><div><strong>Roster attestation.</strong> ' +
+      (cv.attested && cv.attestationCurrent ? 'Confirmed by ' + name(e.attestation.by) + ' on ' + fmtDate(e.attestation.at) + '.' :
+        (cv.attested ? 'Previously confirmed, but the roster changed since. It must be re-confirmed before this engagement can be treated as covered.' : 'The manager has not yet confirmed that all eligible staff are on the roster. Until then, complete forms do not mean the engagement is covered.')) + '</div>';
+    if (canManage && !(cv.attested && cv.attestationCurrent)) html += '<button class="btn btn-primary" data-action="attest" data-id="' + e.id + '">Confirm all eligible staff are allocated</button>';
+    html += '</div>';
+  }
+  html += '</section>';
+
+  var aps = appraisalsFor(state, e.id);
+  html += '<section class="panel"><div class="panel-head"><h2>Roster and appraisals</h2>' + (canManage ? '<div class="foot-btns"><button class="btn btn-primary" data-action="open-import" data-id="' + e.id + '">Import CCH timesheet</button><button class="btn btn-secondary" data-action="allocate" data-id="' + e.id + '">Allocate manually</button></div>' : '') + '</div>';
+  if (!aps.length) html += emptyState('No staff allocated yet. The usual route is Import CCH timesheet, which identifies eligible staff automatically. Manual allocation is for exceptions.');
+  else {
+    html += '<table class="data"><thead><tr><th>Appraisee</th><th>Grade</th><th>Appraiser</th><th>Hours</th><th>Status</th><th>Awaiting</th><th></th></tr></thead><tbody>';
+    aps.forEach(function (a) {
+      html += '<tr' + (a.status === STATES.EXCEPTION ? ' class="row-muted"' : '') + '>' +
+        '<td>' + name(a.appraiseeId) + '</td><td>' + esc((byId(state.staff, a.appraiseeId) || {}).grade || '') + '</td><td>' + name(a.appraiserId) + '</td>' +
+        '<td>' + (a.hours ? esc(a.hours) : '-') + '</td><td>' + statusChip(a.status) + (a.version > 1 ? ' <span class="ver">v' + a.version + '</span>' : '') + (a.reviewFlag ? ' <span class="chip chip-warn">Review flag</span>' : '') + '</td>' +
+        '<td class="age">' + esc(ageLabel(a)) + '</td>' +
+        '<td class="right"><button class="btn btn-subtle btn-sm" data-action="open-appraisal" data-id="' + a.id + '">Open</button></td></tr>';
+      if (a.status === STATES.EXCEPTION && a.exception) html += '<tr class="row-note"><td colspan="7">Exception: ' + esc(a.exception.reason) + ' (proposed by ' + name(a.exception.proposedBy) + ', approved by ' + name(a.exception.approvedBy) + ')' + (canManage ? ' <button class="btn-link" data-action="wf-open" data-wf="restore_exception" data-id="' + a.id + '">Restore to workflow</button>' : '') + '</td></tr>';
+      if (a.status === STATES.EXCEPTION_PENDING && a.exception) html += '<tr class="row-note"><td colspan="7">Exception proposed by ' + name(a.exception.proposedBy) + ': ' + esc(a.exception.reason) + '. Awaiting independent approval by the partner.</td></tr>';
+    });
+    html += '</tbody></table>';
+  }
+  html += '</section>';
+
+  if (e.importHistory && e.importHistory.length) {
+    html += '<section class="panel"><div class="panel-head"><h2>Import history</h2></div><div style="padding:4px 14px 14px">';
+    e.importHistory.forEach(function (ih) {
+      var result = ih.created + ' created' + (ih.updated ? ', ' + ih.updated + ' updated' : '') + (ih.reopened ? ', ' + ih.reopened + ' reopened' : '') + (ih.flagged ? ', ' + ih.flagged + ' flagged' : '');
+      html += '<details class="imp-hist"><summary>' + fmtDateTime(ih.at) + ' - ' + esc(ih.fileName) + ' - ' + ih.totalHours + ' hours - ' + result + '</summary>';
+      html += '<div class="imp-hist-b">';
+      html += '<div><strong>Confirmed by:</strong> ' + name(ih.by) + '. <strong>Period:</strong> ' + esc(ih.period) + '. <strong>Codes:</strong> ' + esc(ih.codes || '-') + '. <strong>Reconciled:</strong> ' + (ih.reconciled ? 'yes' : 'check') + '.</div>';
+      html += '<div><strong>Source summary:</strong> ' + ih.totalHours + ' audit hours, ' + (ih.rawEmployeeCount || 0) + ' CCH employees, ' + (ih.rawEligibleCount || 0) + ' over threshold.</div>';
+      html += '<div><strong>Eligible population confirmed:</strong> ' + esc((ih.confirmedEligible || []).join('; ') || 'none') + '.</div>';
+      html += '<div><strong>Employee mappings approved:</strong> ' + esc((ih.mappings || []).join('; ') || 'none') + '.</div>';
+      if ((ih.unmatched || []).length) html += '<div><strong>Unmatched (unresolved):</strong> ' + esc(ih.unmatched.join(', ')) + '.</div>';
+      if ((ih.excludedCodes || []).length) html += '<div><strong>Codes excluded:</strong> ' + esc(ih.excludedCodes.join(', ')) + '.</div>';
+      if (ih.changes) html += '<div><strong>Detected changes vs previous:</strong> ' + ih.changes.newEligible + ' newly eligible, ' + ih.changes.hoursChanged + ' hours changed, ' + ih.changes.sectionsChanged + ' section breakdown changed, ' + ih.changes.noLongerEligible + ' no longer eligible.</div>';
+      html += '</div></details>';
+    });
+    html += '</div></section>';
+  }
+
+  return html;
+}
+function covStat(n, l) { return '<div class="cov-stat"><div class="cov-n">' + n + '</div><div class="cov-l">' + esc(l) + '</div></div>'; }
+
+/* ---------- STAFF REGISTER (admin) ---------- */
+function viewStaffRegister() {
+  if (!isAdmin(state.currentUserId)) return '<div class="page-head"><h1>Staff register</h1></div>' + emptyState('The staff register is managed by an administrator.');
+  var html = '<div class="page-head"><h1>Staff register</h1><p class="lead">Administrator-controlled list of staff. Add the real audit team here so CCH employees can be matched during import. Deactivated staff are kept for history but hidden from new matches and allocations.</p></div>';
+  html += '<div class="toolbar"><button class="btn btn-primary" data-action="add-staff">Add staff member</button></div>';
+  html += '<table class="data"><thead><tr><th>Name</th><th>Grade</th><th>Status</th><th></th></tr></thead><tbody>';
+  state.staff.slice().sort(function (a, b) { return a.name < b.name ? -1 : 1; }).forEach(function (p) {
+    html += '<tr' + (isActive(p) ? '' : ' class="row-muted"') + '><td>' + esc(p.name) + (p.admin ? ' <span class="imp-tag">admin</span>' : '') + '</td><td>' + esc(p.grade) + '</td>' +
+      '<td>' + (isActive(p) ? '<span class="chip chip-good">Active</span>' : '<span class="chip chip-muted">Inactive</span>') + '</td>' +
+      '<td class="right">' + (p.admin ? '' : '<button class="btn btn-subtle btn-sm" data-action="edit-staff" data-id="' + p.id + '">Edit</button> <button class="btn btn-subtle btn-sm" data-action="toggle-staff" data-id="' + p.id + '">' + (isActive(p) ? 'Deactivate' : 'Activate') + '</button>') + '</td></tr>';
+  });
+  html += '</tbody></table>';
+  return html;
+}
+
+/* ---------- CLIENTS (register) ---------- */
+function viewClients() {
+  var html = '<div class="page-head"><h1>Clients</h1><p class="lead">A reusable client register. Clients added here can be selected when creating engagements, so names stay consistent.</p></div>';
+  html += '<div class="toolbar"><button class="btn btn-primary" data-action="add-client">Add client</button></div>';
+  html += '<table class="data"><thead><tr><th>Client</th><th>Engagements</th></tr></thead><tbody>';
+  state.clients.slice().sort(function (a, b) { return a.name < b.name ? -1 : 1; }).forEach(function (c) {
+    var n = state.engagements.filter(function (e) { return e.client === c.name; }).length;
+    html += '<tr><td>' + esc(c.name) + '</td><td>' + n + '</td></tr>';
+  });
+  html += '</tbody></table>';
+  return html;
+}
+
+/* ---------- FIRM OVERVIEW ---------- */
+function viewFirm() {
+  var engs = state.engagements;
+  var covs = engs.map(function (e) { return { e: e, cv: coverage(state, e) }; });
+  var covered = covs.filter(function (c) { return c.cv.state === 'covered'; }).length;
+  var reqTotal = 0, compTotal = 0;
+  covs.forEach(function (c) { reqTotal += c.cv.requiredCount; compTotal += c.cv.completeCount; });
+  var rosterNeeds = engs.filter(function (e) { return needsRosterAction(state, e); }).length;
+  var pendingEx = state.appraisals.filter(function (a) { return a.status === STATES.EXCEPTION_PENDING; }).length;
+
+  var html = '<div class="page-head"><h1>Firm overview</h1><p class="lead">Completion counts the individual forms. Coverage counts whole engagements, including whether the roster has been confirmed. The two are deliberately separate.</p></div>';
+  html += '<div class="tiles">' +
+    tile(covered + '/' + engs.length, 'Engagements covered', covered === engs.length ? 'good' : 'warn') +
+    tile(compTotal + '/' + reqTotal, 'Appraisals complete') +
+    tile(rosterNeeds, 'Rosters needing confirmation', rosterNeeds ? 'warn' : 'good') +
+    tile(pendingEx, 'Exceptions pending approval', pendingEx ? 'warn' : '') +
+    '</div>';
+
+  html += '<section class="panel"><div class="panel-head"><h2>Engagements</h2></div>';
+  html += '<table class="data"><thead><tr><th>Client</th><th>Year end</th><th>Manager</th><th>Partner</th><th>Coverage</th><th>Completion</th></tr></thead><tbody>';
+  covs.forEach(function (c) {
+    html += '<tr><td>' + esc(c.e.client) + '</td><td>' + fmtDate(c.e.fye) + '</td><td>' + name(c.e.managerId) + '</td><td>' + name(c.e.partnerId) + '</td>' +
+      '<td>' + coverageChip(c.cv) + '</td><td>' + bar(c.cv.completeCount, c.cv.requiredCount) + '</td></tr>';
+  });
+  html += '</tbody></table></section>';
+
+  var open = state.appraisals.filter(function (a) { return a.status !== STATES.COMPLETE && a.status !== STATES.EXCEPTION; }).sort(function (a, b) { return a.stateSince < b.stateSince ? -1 : 1; });
+  html += '<section class="panel"><div class="panel-head"><h2>Outstanding appraisals, longest waiting first</h2>' +
+    '<input type="text" id="firmFilterText" class="filter-input" placeholder="Search" value="' + esc(ui.filters.firmText) + '"></div>';
+  if (!open.length) html += emptyState('Everything is complete.');
+  else {
+    html += '<table class="data" id="firmTable"><thead><tr><th>Engagement</th><th>Appraisee</th><th>Status</th><th>With</th><th>Awaiting</th><th></th></tr></thead><tbody>';
+    open.forEach(function (a) {
+      var e = byId(state.engagements, a.engagementId), whose = STATE_HOLDER[a.status];
+      var withId = whose === 'appraisee' ? a.appraiseeId : whose === 'appraiser' ? a.appraiserId : whose === 'manager' ? e.managerId : e.partnerId;
+      var ss = (e.client + ' ' + personName(state, a.appraiseeId) + ' ' + STATE_LABEL[a.status]).toLowerCase();
+      html += '<tr data-search="' + esc(ss) + '"><td>' + esc(e.client) + '</td><td>' + name(a.appraiseeId) + '</td><td>' + statusChip(a.status) + '</td><td>' + name(withId) + '</td>' +
+        '<td class="age">' + esc(ageLabel(a)) + '</td><td class="right"><button class="btn btn-subtle btn-sm" data-action="remind" data-id="' + a.id + '">Send reminder</button></td></tr>';
+    });
+    html += '</tbody></table></section>';
+  }
+  return html;
+}
+function bar(done, total) { var pct = total ? Math.round(done / total * 100) : 0; return '<div class="barwrap"><div class="bar"><div class="bar-fill" style="width:' + pct + '%"></div></div><span class="bar-txt">' + done + '/' + total + '</span></div>'; }
+
+/* ---------- NOTIFICATIONS ---------- */
+function viewNotifications() {
+  var uid = state.currentUserId;
+  var mine = state.notifications.filter(function (n) { return n.to === uid; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+  var html = '<div class="page-head"><h1>Notifications</h1><p class="lead">Notifications are sent automatically when an appraisal is allocated or moves to the next stage, and when a reminder is sent. They never contain appraisal content.</p></div>';
+  html += '<section class="panel"><div class="panel-head"><h2>Your notifications</h2></div>';
+  if (!mine.length) html += emptyState('No notifications for you.');
+  else { html += '<table class="data"><thead><tr><th>When</th><th>Message</th></tr></thead><tbody>'; mine.forEach(function (n) { html += '<tr><td>' + fmtDateTime(n.at) + '</td><td>' + esc(n.text) + '</td></tr>'; }); html += '</tbody></table>'; }
+  html += '</section>';
+  return html;
+}
+function emptyState(msg) { return '<div class="empty">' + esc(msg) + '</div>'; }
+
+/* =====================================================================
+   FILTERS
+   ===================================================================== */
+function applyFilters() {
+  var et = $('#engTable');
+  if (et) {
+    var txt = ui.filters.engText.toLowerCase(), cv = ui.filters.engCov;
+    et.querySelectorAll('tbody tr').forEach(function (tr) {
+      var okT = !txt || (tr.dataset.search || '').indexOf(txt) !== -1;
+      var okC = cv === 'all' || tr.dataset.cov === cv;
+      tr.style.display = (okT && okC) ? '' : 'none';
+    });
+  }
+  var ft = $('#firmTable');
+  if (ft) {
+    var t2 = ui.filters.firmText.toLowerCase();
+    ft.querySelectorAll('tbody tr').forEach(function (tr) { tr.style.display = (!t2 || (tr.dataset.search || '').indexOf(t2) !== -1) ? '' : 'none'; });
+  }
+}
+
+/* =====================================================================
+   APPRAISAL FORM (modal)
+   ===================================================================== */
+function renderOverlay() {
+  var o = $('#overlay');
+  if (ui.confirm) { o.innerHTML = confirmHtml(ui.confirm); o.className = 'overlay show'; return; }
+  if (ui.prompt) { o.innerHTML = promptHtml(ui.prompt); o.className = 'overlay show'; var ta = $('#promptText'); if (ta) ta.focus(); return; }
+  if (state.openAppraisalId) { o.innerHTML = formHtml(state.openAppraisalId); o.className = 'overlay show'; return; }
+  o.innerHTML = ''; o.className = 'overlay';
+}
+
+function formHtml(apId) {
+  var a = byId(state.appraisals, apId);
+  if (!a) return '';
+  var e = byId(state.engagements, a.engagementId);
+  var snap = a.snapshot || {};
+  var r = rolesOnRecord(state, a, state.currentUserId);
+  var ed = function (sec) { return sectionEditable(state, a, state.currentUserId, sec); };
+
+  var h = '<div class="modal">';
+  h += '<div class="modal-head"><div><h2>Staff appraisal form <span class="muted">Appendix 6</span></h2>' +
+    '<div class="modal-sub">' + esc(snap.client || e.client) + ' / YE ' + fmtDate(snap.fye || e.fye) + ' / ' + statusChip(a.status) + (a.version > 1 ? ' <span class="ver">version ' + a.version + '</span>' : '') + (a.locked ? ' <span class="chip chip-muted">Locked</span>' : '') + '</div></div>' +
+    '<button class="modal-x" data-action="close-modal">&times;</button></div>';
+
+  h += '<div class="modal-body">';
+  if (a.locked) h += '<div class="banner banner-info">This appraisal is complete and locked. It is read-only. A completed Word copy would be generated from this record.</div>';
+  if (a.status === STATES.EXCEPTION_PENDING && a.exception) h += '<div class="banner banner-warn">Exception proposed by ' + name(a.exception.proposedBy) + ': ' + esc(a.exception.reason) + '. Awaiting independent approval.</div>';
+  if (a.reviewFlag) h += '<div class="banner banner-warn"><strong>Re-import review flag.</strong> A later timesheet (' + esc(a.reviewFlag.source) + ') shows revised data: hours ' + a.reviewFlag.oldHours + ' to ' + a.reviewFlag.newHours + '. This record was not modified. Use Apply revised data to update it (any sign-offs are invalidated), or clear the flag once reviewed.</div>';
+
+  h += secHead('1', 'Details', 'Captured against this record when it was created');
+  h += '<div class="grid2">' + field('Name', esc(snap.appraiseeName)) + field('Position / Grade', esc(snap.grade)) + field('Name of client(s)', esc(snap.client)) + field('Length of assignment', (snap.hours ? esc(snap.hours) + ' hours' : 'Not recorded')) + '</div>';
+  h += '<div class="grid2">' + field('Appraiser', esc(snap.appraiserName)) + field('Manager / Partner', esc(snap.managerName) + ' / ' + esc(snap.partnerName)) + '</div>';
+
+  h += secHead('2', 'Work and self assessment', 'Completed by the staff member');
+  h += textField('Nature of work assignment', 's2_nature', a.section2.nature, ed('s2'));
+  h += textArea('Brief details of tasks performed', 's2_tasks', a.section2.tasks, ed('s2'));
+  h += textArea('Self assessment of performance on assignment', 's2_self', a.section2.selfAssessment, ed('s2'));
+
+  h += secHead('2.2', 'Budget vs actual hours', 'Completed for all sections assigned. Explain every variance. Variance is calculated.');
+  h += budgetTable(a, ed('budget'));
+
+  h += secHead('3', 'Performance assessment', 'Completed by the senior / manager. A Outstanding, B Good, C Satisfactory, D Unsatisfactory');
+  h += assessmentTable(a, ed('s3'));
+
+  h += secHead('4', 'Staff member comments', 'Completed by the staff member after reviewing the assessment');
+  h += textArea('Staff member\'s comments on appraisal (if any)', 's4_comments', a.section4.staffComments, ed('s4'));
+
+  h += secHead('5', 'Other comments', 'Completed by the senior / manager or staff partner as appropriate');
+  h += textArea('Other comments (if any)', 's5_other', a.section5.otherComments, ed('s5'));
+
+  h += '<div class="signoffs"><h3>Sign-offs</h3><div class="grid3">' + signoffBox('Staff member', a.signoffs.staff) + signoffBox('Senior / Manager', a.signoffs.manager) + signoffBox('Staff partner', a.signoffs.partner) + '</div></div>';
+
+  if (a.priorVersions && a.priorVersions.length) {
+    h += '<details class="audit"><summary>Previous versions (' + a.priorVersions.length + ' retained)</summary>';
+    a.priorVersions.slice().reverse().forEach(function (pv) { h += priorVersionHtml(pv); });
+    h += '</details>';
+  }
+
+  h += '<details class="audit"><summary>Audit trail (' + a.history.length + ' entries)</summary><ul>';
+  a.history.slice().reverse().forEach(function (hst) { h += '<li><span class="audit-when">' + fmtDateTime(hst.at) + '</span> ' + name(hst.by) + ' - ' + esc(hst.detail || hst.action) + '</li>'; });
+  h += '</ul></details>';
+
+  h += '</div>';
+  h += '<div class="modal-foot">' + formActions(a, r) + '</div></div>';
+  return h;
+}
+
+function priorVersionHtml(pv) {
+  var ratings = CRITERIA.map(function (c) { return esc(c.label) + ': ' + esc(pv.section3.ratings[c.key] || '-'); }).join(', ');
+  var so = [];
+  if (pv.signoffs.staff) so.push('staff ' + name(pv.signoffs.staff.by));
+  if (pv.signoffs.manager) so.push('manager ' + name(pv.signoffs.manager.by));
+  if (pv.signoffs.partner) so.push('partner ' + name(pv.signoffs.partner.by));
+  return '<div class="prior"><div class="prior-h">Version ' + pv.version + ' - archived ' + fmtDateTime(pv.archivedAt) + ' by ' + name(pv.archivedBy) + (pv.reason ? ' (' + esc(pv.reason) + ')' : '') + '</div>' +
+    '<div class="prior-b"><strong>Self assessment:</strong> ' + esc(pv.section2.selfAssessment || '-') + '<br><strong>Ratings:</strong> ' + ratings + '<br><strong>Original sign-offs:</strong> ' + (so.length ? so.join(', ') : 'none') + '</div></div>';
+}
+
+function secHead(n, t, sub) { return '<div class="sec-head"><span class="sec-no">Section ' + esc(n) + '</span><span class="sec-t">' + esc(t) + '</span>' + (sub ? '<span class="sec-sub">' + esc(sub) + '</span>' : '') + '</div>'; }
+function field(label, val) { return '<div class="fld"><label>' + esc(label) + '</label><div class="fld-ro">' + val + '</div></div>'; }
+function textField(label, key, val, editable) { return '<div class="fld"><label>' + esc(label) + '</label>' + (editable ? '<input type="text" data-field="' + key + '" value="' + esc(val) + '">' : '<div class="fld-ro">' + (val ? esc(val) : '<span class="muted">Not yet completed</span>') + '</div>') + '</div>'; }
+function textArea(label, key, val, editable) { return '<div class="fld"><label>' + esc(label) + '</label>' + (editable ? '<textarea data-field="' + key + '" rows="3">' + esc(val) + '</textarea>' : '<div class="fld-ro">' + (val ? esc(val) : '<span class="muted">Not yet completed</span>') + '</div>') + '</div>'; }
+
+function budgetTable(a, editable) {
+  var imported = !!a.importData || a.budget.some(function (b) { return b.locked; });
+  var rows = a.budget.map(function (b, i) {
+    var v = (Number(b.actual) || 0) - (Number(b.budgeted) || 0), vtxt = (v > 0 ? '+' : '') + v;
+    var secEd = editable && (!imported || b.locked ? editable : editable); // staff may rename imported sections
+    var actEd = editable && !b.locked; // imported actual hours are read-only (#5, defect 2)
+    var sel = (editable && imported && b.locked) ? '<input type="checkbox" class="bud-sel" data-i="' + i + '"> ' : '';
+    return '<tr>' +
+      '<td>' + sel + (editable ? '<input type="text" class="sec-in" data-budget="' + i + '" data-k="section" value="' + esc(b.section) + '">' : esc(b.section)) + (b.locked ? ' <span class="imp-tag" title="' + esc((b.sources || []).join('; ')) + '">imported</span>' : '') + '</td>' +
+      '<td>' + (editable ? '<input type="number" class="num" data-budget="' + i + '" data-k="budgeted" value="' + esc(b.budgeted) + '">' : esc(b.budgeted)) + '</td>' +
+      '<td>' + (actEd ? '<input type="number" class="num" data-budget="' + i + '" data-k="actual" value="' + esc(b.actual) + '">' : '<span class="ro-cell">' + esc(b.actual) + '</span>') + '</td>' +
+      '<td class="var ' + (v > 0 ? 'var-over' : v < 0 ? 'var-under' : '') + '" data-var="' + i + '">' + vtxt + '</td>' +
+      '<td>' + (editable ? '<input type="text" data-budget="' + i + '" data-k="explanation" value="' + esc(b.explanation || '') + '" placeholder="Explanation (required if variance)">' + (editable && !b.locked ? ' <button class="btn-link" data-action="del-budget" data-id="' + a.id + '" data-i="' + i + '">remove</button>' : '') : esc(b.explanation || '')) + '</td></tr>';
+  }).join('');
+  if (!a.budget.length && !editable) return '<div class="fld-ro muted">No budget rows recorded.</div>';
+
+  var foot = '';
+  if (editable && imported) {
+    foot += '<div class="budget-actions"><button class="btn btn-secondary btn-sm" data-action="combine-budget" data-id="' + a.id + '">Combine selected sections</button> <button class="btn btn-subtle btn-sm" data-action="restore-budget" data-id="' + a.id + '">Restore original CCH sections</button></div>';
+  } else if (editable) {
+    foot += '<button class="btn-link" data-action="add-budget" data-id="' + a.id + '">+ Add section row</button>';
+  }
+  var note = '';
+  if (imported) {
+    var tot = budgetActualTotal(a.budget), src = a.importData ? a.importData.hours : tot;
+    var ok = Math.abs(tot - src) < 0.01;
+    note = '<p class="recon ' + (ok ? 'recon-ok' : 'recon-bad') + '">Actual total ' + tot + ' of ' + src + ' imported hours ' + (ok ? 'reconciles' : 'does NOT reconcile') + '.</p>' +
+      (editable ? '<p class="muted small">Imported actual hours are read-only. You may rename a section, or tick two or more imported sections and combine them. Budgeted hours and explanations stay editable, and the total always matches the imported figure.</p>' : '');
+  }
+  return '<table class="data budget"><thead><tr><th>Section</th><th>Budgeted hours</th><th>Actual hours</th><th>Variance</th><th>Explanation for any variances</th></tr></thead><tbody>' + rows + '</tbody></table>' + note + foot;
+}
+function assessmentTable(a, editable) {
+  var rows = CRITERIA.map(function (c) {
+    var sel = a.section3.ratings[c.key] || '';
+    var cells = RATINGS.map(function (rt) { var on = sel === rt; if (editable) return '<td class="rate"><label class="radio"><input type="radio" name="rate_' + c.key + '" data-rate="' + c.key + '" value="' + rt + '"' + (on ? ' checked' : '') + '>' + rt + '</label></td>'; return '<td class="rate">' + (on ? '<span class="rate-on">' + rt + '</span>' : '') + '</td>'; }).join('');
+    var cmt = editable ? '<input type="text" data-comment="' + c.key + '" value="' + esc(a.section3.comments[c.key] || '') + '" placeholder="Comments">' : esc(a.section3.comments[c.key] || '');
+    return '<tr><td class="crit">' + esc(c.label) + '</td>' + cells + '<td>' + cmt + '</td></tr>';
+  }).join('');
+  return '<table class="data assess"><thead><tr><th>Factor</th><th>A</th><th>B</th><th>C</th><th>D</th><th>Comments</th></tr></thead><tbody>' + rows + '</tbody></table>';
+}
+function signoffBox(label, s) { if (!s) return '<div class="sign sign-empty"><div class="sign-l">' + esc(label) + '</div><div class="sign-v muted">Not signed</div></div>'; return '<div class="sign sign-done"><div class="sign-l">' + esc(label) + '</div><div class="sign-v">' + name(s.by) + '</div><div class="sign-d">' + fmtDateTime(s.at) + ' (v' + s.version + ')</div></div>'; }
+
+function formActions(a, r) {
+  var btns = [], s = a.status;
+  function b(action, label, cls) { return '<button class="btn ' + (cls || 'btn-primary') + '" data-action="wf-open" data-wf="' + action + '" data-id="' + a.id + '">' + esc(label) + '</button>'; }
+  if (!a.locked) {
+    if (s === STATES.AWAITING_EMPLOYEE && r.appraisee) btns.push(b('employee_submit', 'Submit self-assessment'));
+    if (s === STATES.AWAITING_MANAGER_ASSESSMENT && r.appraiser) { btns.push(b('manager_submit_assessment', 'Submit assessment')); btns.push(b('manager_return_to_employee', 'Return to employee', 'btn-secondary')); }
+    if (s === STATES.AWAITING_EMPLOYEE_ACK && r.appraisee) { btns.push(b('employee_acknowledge', 'Acknowledge and sign')); btns.push(b('employee_return_to_manager', 'Return to appraiser', 'btn-secondary')); }
+    if (s === STATES.AWAITING_MANAGER_SIGNOFF && (r.manager || r.appraiser)) btns.push(b('manager_signoff', 'Manager sign-off'));
+    if (s === STATES.AWAITING_PARTNER && r.partner) btns.push(b('partner_signoff', 'Partner sign-off'));
+    /* reopen / amend: available to manager, appraiser, partner or admin once signing has begun (parity with the engine) */
+    if ((s === STATES.AWAITING_MANAGER_SIGNOFF || s === STATES.AWAITING_PARTNER) && (r.manager || r.appraiser || r.partner || r.admin)) btns.push(b('amend', 'Reopen / amend', 'btn-danger'));
+    /* exception propose / approve / reject */
+    if ((r.manager || r.admin) && [STATES.COMPLETE, STATES.EXCEPTION, STATES.EXCEPTION_PENDING].indexOf(s) === -1) btns.push(b('mark_exception', 'Propose exception', 'btn-danger'));
+    if (s === STATES.EXCEPTION_PENDING && (r.partner || r.admin) && (!a.exception || a.exception.proposedBy !== state.currentUserId)) { btns.push(b('approve_exception', 'Approve exception')); btns.push(b('reject_exception', 'Reject', 'btn-secondary')); }
+    if (s === STATES.EXCEPTION && (r.manager || r.admin)) btns.push(b('restore_exception', 'Restore to workflow', 'btn-secondary'));
+  } else if (r.manager || r.admin || r.partner) {
+    btns.push(b('amend', 'Reopen (invalidates sign-offs)', 'btn-danger'));
+  }
+  if (!a.locked && (r.manager || r.admin) && [STATES.COMPLETE, STATES.EXCEPTION, STATES.EXCEPTION_PENDING].indexOf(s) === -1) btns.push('<button class="btn btn-secondary" data-action="open-reassign" data-id="' + a.id + '">Reassign appraiser</button>');
+  if (a.reviewFlag && (r.manager || r.admin)) btns.push('<button class="btn btn-primary" data-action="apply-reviewflag" data-id="' + a.id + '">Apply revised data</button>');
+  if (a.reviewFlag && (r.manager || r.admin || r.partner)) btns.push(b('clear_review_flag', 'Clear review flag', 'btn-secondary'));
+  var holderTxt = STATE_HOLDER[s] ? 'Currently with the ' + STATE_HOLDER[s] + (ageLabel(a) ? ', ' + ageLabel(a) : '') : (s === STATES.COMPLETE ? 'Complete and locked' : s === STATES.EXCEPTION ? 'Documented exception' : 'Awaiting exception approval');
+  return '<span class="foot-note">' + esc(holderTxt) + '</span><div class="foot-btns"><button class="btn btn-subtle" data-action="close-modal">Close</button>' + btns.join('') + '</div>';
+}
+
+/* confirm + prompt overlays */
+function confirmHtml(c) { return '<div class="modal modal-sm"><div class="modal-head"><h2>' + esc(c.title) + '</h2></div><div class="modal-body"><p>' + c.body + '</p></div><div class="modal-foot"><div class="foot-btns"><button class="btn btn-subtle" data-action="cancel-confirm">Cancel</button><button class="btn ' + (c.danger ? 'btn-danger' : 'btn-primary') + '" data-action="do-confirm">' + esc(c.ok || 'Confirm') + '</button></div></div></div>'; }
+function promptHtml(p) { return '<div class="modal modal-sm"><div class="modal-head"><h2>' + esc(p.title) + '</h2></div><div class="modal-body"><p>' + esc(p.body || '') + '</p><textarea id="promptText" rows="3" placeholder="' + esc(p.placeholder || '') + '"></textarea><div class="prompt-err" id="promptErr"></div></div><div class="modal-foot"><div class="foot-btns"><button class="btn btn-subtle" data-action="cancel-prompt">Cancel</button><button class="btn ' + (p.danger ? 'btn-danger' : 'btn-primary') + '" data-action="do-prompt">' + esc(p.ok || 'Confirm') + '</button></div></div></div>'; }
+
+/* =====================================================================
+   EVENTS
+   ===================================================================== */
+function toast(msg, bad) { var t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (bad ? ' bad' : ''); clearTimeout(ui._t); ui._t = setTimeout(function () { t.className = 'toast'; }, 3400); }
+
+document.addEventListener('input', function (ev) {
+  var t = ev.target;
+  if (t.id === 'engFilterText') { ui.filters.engText = t.value; applyFilters(); return; }
+  if (t.id === 'firmFilterText') { ui.filters.firmText = t.value; applyFilters(); return; }
+  if (!state.openAppraisalId) return;
+  var a = byId(state.appraisals, state.openAppraisalId); if (!a) return;
+  if (t.dataset.field) {
+    var map = { s2_nature: ['section2', 'nature'], s2_tasks: ['section2', 'tasks'], s2_self: ['section2', 'selfAssessment'], s4_comments: ['section4', 'staffComments'], s5_other: ['section5', 'otherComments'] };
+    var m = map[t.dataset.field]; if (m) a[m[0]][m[1]] = t.value;
+  } else if (t.dataset.budget !== undefined) {
+    var i = +t.dataset.budget, k = t.dataset.k;
+    if (a.budget[i]) {
+      a.budget[i][k] = (k === 'budgeted' || k === 'actual') ? (t.value === '' ? '' : Number(t.value)) : t.value;
+      if (k === 'budgeted' || k === 'actual') { var v = (Number(a.budget[i].actual) || 0) - (Number(a.budget[i].budgeted) || 0); var cell = document.querySelector('[data-var="' + i + '"]'); if (cell) { cell.textContent = (v > 0 ? '+' : '') + v; cell.className = 'var ' + (v > 0 ? 'var-over' : v < 0 ? 'var-under' : ''); } }
+    }
+  } else if (t.dataset.comment) { a.section3.comments[t.dataset.comment] = t.value; }
+});
+document.addEventListener('change', function (ev) {
+  var t = ev.target;
+  if (t.id === 'userSelect') { state.currentUserId = t.value; state.view = 'dashboard'; state.openAppraisalId = null; render(); return; }
+  if (t.id === 'engCovFilter') { ui.filters.engCov = t.value; applyFilters(); return; }
+  if (state.openAppraisalId && t.dataset.rate) { var a = byId(state.appraisals, state.openAppraisalId); if (a) a.section3.ratings[t.dataset.rate] = t.value; }
+});
+
+document.addEventListener('click', function (ev) {
+  var t = ev.target.closest('[data-action]'); if (!t) return;
+  var action = t.dataset.action, id = t.dataset.id;
+  switch (action) {
+    case 'nav': state.view = t.dataset.view; state.openAppraisalId = null; render(); break;
+    case 'open-engagement': state.view = 'engagement'; state.currentEngagementId = id; render(); break;
+    case 'open-appraisal': state.openAppraisalId = id; renderOverlay(); break;
+    case 'close-modal': state.openAppraisalId = null; renderOverlay(); break;
+    case 'reset': ui.confirm = { title: 'Reset prototype data', body: 'This restores the fictional data to its starting state and discards anything you changed in this session.', ok: 'Reset', danger: true, fn: function () { state = seed(); ui.filters = { engText: '', engCov: 'all', firmText: '' }; state.view = 'dashboard'; render(); toast('Prototype data reset.'); } }; renderOverlay(); break;
+
+    case 'add-budget': { var a = byId(state.appraisals, id); a.budget.push({ section: '', budgeted: 0, actual: 0, explanation: '', locked: false }); renderOverlay(); break; }
+    case 'del-budget': { var a2 = byId(state.appraisals, id); if (a2.budget[+t.dataset.i] && !a2.budget[+t.dataset.i].locked) a2.budget.splice(+t.dataset.i, 1); renderOverlay(); break; }
+    case 'combine-budget': { var ab = byId(state.appraisals, id); var idxs = []; document.querySelectorAll('.bud-sel').forEach(function (c) { if (c.checked) idxs.push(+c.dataset.i); }); if (idxs.length < 2) { toast('Tick at least two imported sections to combine.', true); break; } ab.budget = combineBudgetRows(ab.budget, idxs); renderOverlay(); toast('Sections combined; total unchanged.'); break; }
+    case 'restore-budget': { ui.confirm = { title: 'Restore original CCH sections', body: 'This rebuilds the imported sections from the original CCH descriptions. Budgeted hours and explanations entered on imported sections will be cleared.', ok: 'Restore', danger: true, fn: function () { var rec = byId(state.appraisals, id); if (rec.importData) { var orig = budgetRowsFromImport({ schedules: rec.importData.schedules }); var manual = rec.budget.filter(function (b) { return !b.locked; }); rec.budget = orig.concat(manual); } renderOverlay(); toast('Original sections restored.'); } }; renderOverlay(); break; }
+
+    case 'attest': { var e = byId(state.engagements, id); ui.confirm = { title: 'Confirm roster is complete', body: 'You are confirming that <strong>every</strong> staff member who worked more than ' + ELIGIBILITY_THRESHOLD + ' hours on ' + esc(e.client) + ' has been allocated an appraisal. This is a named, dated attestation. Any later change to the roster will invalidate it.', ok: 'Confirm roster', fn: function () { var res = confirmAttestation(state, id, state.currentUserId); toast(res.ok ? 'Roster confirmed.' : res.error, !res.ok); render(); } }; renderOverlay(); break; }
+    case 'declare-noeligible': { var e2 = byId(state.engagements, id); ui.prompt = { title: 'Declare no eligible staff', body: 'Confirm that no one worked more than ' + ELIGIBILITY_THRESHOLD + ' hours on ' + e2.client + ', so no ISQM appraisal is required. Add a brief basis for the declaration.', placeholder: 'Basis (optional)', ok: 'Declare', fn: function (reason) { var res = declareNoEligibleStaff(state, id, state.currentUserId, reason); toast(res.ok ? 'Declaration recorded.' : res.error, !res.ok); render(); } }; renderOverlay(); break; }
+    case 'undo-noeligible': { undoNoEligibleStaff(state, id, state.currentUserId); toast('Declaration removed.'); render(); break; }
+
+    case 'allocate': openAllocate(id); break;
+    case 'add-alloc-row': addAllocRow(); break;
+    case 'del-alloc-row': { var row = t.closest('.alloc-row'); if (row) row.remove(); break; }
+    case 'do-allocate': doMultiAllocate(t.dataset.id); break;
+
+    case 'new-engagement': openNewEngagement(); break;
+    case 'ne-toggle-newclient': { var box = $('#ne_newclient_box'); if (box) box.style.display = ($('#ne_client').value === '__new__') ? 'block' : 'none'; break; }
+    case 'do-new-engagement': doNewEngagement(); break;
+
+    case 'add-client': openAddClient(); break;
+    case 'do-add-client': { var v = ($('#cl_name') || {}).value || ''; var res = addClient(state, v); if (!res.ok) { $('#promptErr').textContent = res.error; return; } ui.prompt = null; renderOverlay(); render(); toast('Client added to the register.'); break; }
+    case 'add-staff': openAddStaff(); break;
+    case 'do-add-staff': { var r1 = addStaff(state, ($('#st_name') || {}).value || '', ($('#st_grade') || {}).value || ''); if (!r1.ok) { $('#promptErr').textContent = r1.error; return; } ui.prompt = null; renderOverlay(); render(); toast('Staff member added.'); break; }
+    case 'edit-staff': openEditStaff(id); break;
+    case 'do-edit-staff': { var r2 = updateStaff(state, t.dataset.id, { name: ($('#st_name') || {}).value, grade: ($('#st_grade') || {}).value }); if (!r2.ok) { $('#promptErr').textContent = r2.error; return; } ui.prompt = null; renderOverlay(); render(); toast('Staff member updated.'); break; }
+    case 'toggle-staff': { var sp = byId(state.staff, id); var na = !isActive(sp); setStaffActive(state, id, na); render(); toast('Staff member ' + (na ? 'activated' : 'deactivated') + '.'); break; }
+    case 'exclude-unmatched': { openExcludeUnmatched(t.dataset.eng, t.dataset.name); break; }
+    case 'do-exclude-unmatched': { var r3 = resolveUnmatched(state, t.dataset.eng, t.dataset.name, 'exclude', state.currentUserId, ($('#promptText') || {}).value || ''); if (!r3.ok) { $('#promptErr').textContent = r3.error; return; } ui.prompt = null; renderOverlay(); render(); toast('Exclusion approved.'); break; }
+    case 'restore-unmatched': { resolveUnmatched(state, t.dataset.eng, t.dataset.name, 'restore', state.currentUserId); render(); toast('Returned to unmatched.'); break; }
+
+    case 'remind': { var a3 = byId(state.appraisals, id), whose = STATE_HOLDER[a3.status], e3 = byId(state.engagements, a3.engagementId); var toId = whose === 'appraisee' ? a3.appraiseeId : whose === 'appraiser' ? a3.appraiserId : whose === 'manager' ? e3.managerId : e3.partnerId; notify(state, toId, 'Reminder: an ISQM appraisal is awaiting your action.'); toast('Reminder sent to ' + personName(state, toId) + ' (no appraisal content included).'); break; }
+
+    case 'wf-open': handleWorkflow(t.dataset.wf, id); break;
+
+    case 'do-confirm': { var fn = ui.confirm && ui.confirm.fn; ui.confirm = null; renderOverlay(); if (fn) fn(); break; }
+    case 'cancel-confirm': ui.confirm = null; renderOverlay(); break;
+    case 'do-prompt': { var val = ($('#promptText') || {}).value || ''; if (ui.prompt && ui.prompt.required && !val.trim()) { $('#promptErr').textContent = 'A reason is required.'; return; } var pf = ui.prompt && ui.prompt.fn; ui.prompt = null; renderOverlay(); if (pf) pf(val.trim()); break; }
+    case 'cancel-prompt': ui.prompt = null; renderOverlay(); break;
+  }
+});
+
+function handleWorkflow(wf, id) {
+  var reasonActions = { manager_return_to_employee: { t: 'Return to employee', req: true }, employee_return_to_manager: { t: 'Return to appraiser', req: true }, amend: { t: 'Reopen for amendment', req: true, danger: true, body: 'Reopening archives the current signed version in full, invalidates every sign-off recorded so far, and raises the version. The appraisal returns to assessment and must be acknowledged and signed again.' }, mark_exception: { t: 'Propose a documented exception', req: true, danger: true, body: 'Use this only where an appraisal cannot reasonably be completed (for example a leaver). It must be approved independently by the partner before it takes effect.' }, reject_exception: { t: 'Reject the proposed exception', req: false } };
+  var confirmActions = { employee_acknowledge: { t: 'Acknowledge and sign', body: 'You are signing to confirm you have read this assessment. Your sign-off is recorded against your name, the date and this version.', ok: 'Acknowledge and sign' }, manager_signoff: { t: 'Manager sign-off', body: 'This records your final sign-off against your name, the date and the current version, then passes to the partner.', ok: 'Sign off' }, partner_signoff: { t: 'Partner sign-off', body: 'This records the final partner sign-off and <strong>locks</strong> the appraisal. It can only be undone by a recorded reopening.', ok: 'Sign off and lock' }, approve_exception: { t: 'Approve exception', body: 'You are independently approving this exception. The staff member will be excluded from the required roster, and the roster attestation will need re-confirming.', ok: 'Approve' }, clear_review_flag: { t: 'Clear review flag', body: 'Confirm you have reviewed the revised timesheet data. This clears the flag only; it does not change the appraisal. Use Reopen if you need to apply the new hours.', ok: 'Clear flag' } };
+
+  function run(payload) { var res = apply(state, id, wf, state.currentUserId, payload || {}); if (res.ok) { toast('Done.'); render(); renderOverlay(); } else toast(res.error, true); }
+
+  if (reasonActions[wf]) { var ra = reasonActions[wf]; ui.prompt = { title: ra.t, body: ra.body || 'Add a brief reason.', required: ra.req, danger: ra.danger, placeholder: 'Reason', ok: 'Confirm', fn: function (reason) { run({ reason: reason }); } }; renderOverlay(); return; }
+  if (confirmActions[wf]) { var ca = confirmActions[wf]; ui.confirm = { title: ca.t, body: ca.body, ok: ca.ok, fn: function () { run(); } }; renderOverlay(); return; }
+  run();
+}
+
+/* ---- multi-allocate ---- */
+function allocRowHtml() {
+  var staffOpts = state.staff.filter(function (p) { return !p.admin && isActive(p); }).map(function (p) { return '<option value="' + p.id + '">' + esc(p.name) + ' - ' + esc(p.grade) + '</option>'; }).join('');
+  return '<div class="alloc-row"><select class="al-appraisee"><option value="">Appraisee...</option>' + staffOpts + '</select>' +
+    '<select class="al-appraiser"><option value="">Appraiser...</option>' + staffOpts + '</select>' +
+    '<input type="number" class="num al-hours" placeholder="Hours">' +
+    '<button class="btn-link" data-action="del-alloc-row">remove</button></div>';
+}
+function openAllocate(engId) {
+  var e = byId(state.engagements, engId);
+  var o = $('#overlay');
+  o.innerHTML = '<div class="modal modal-md"><div class="modal-head"><h2>Allocate staff to ' + esc(e.client) + '</h2></div>' +
+    '<div class="modal-body"><p class="muted">Add everyone who worked more than ' + ELIGIBILITY_THRESHOLD + ' hours. Each appraiser must differ from the appraisee.</p>' +
+    '<div id="allocRows">' + allocRowHtml() + '</div>' +
+    '<button class="btn-link" data-action="add-alloc-row">+ Add another staff member</button>' +
+    '<div class="prompt-err" id="promptErr"></div></div>' +
+    '<div class="modal-foot"><div class="foot-btns"><button class="btn btn-subtle" data-action="cancel-prompt">Cancel</button><button class="btn btn-primary" data-action="do-allocate" data-id="' + engId + '">Allocate all</button></div></div></div>';
+  o.className = 'overlay show';
+}
+function addAllocRow() { var c = $('#allocRows'); if (c) c.insertAdjacentHTML('beforeend', allocRowHtml()); }
+function doMultiAllocate(engId) {
+  var rows = Array.prototype.slice.call(document.querySelectorAll('#allocRows .alloc-row'));
+  var entries = [], errs = [];
+  rows.forEach(function (row, idx) {
+    var ap = $('.al-appraisee', row).value, ar = $('.al-appraiser', row).value, hrs = $('.al-hours', row).value;
+    if (!ap && !ar && !hrs) return; // skip blank row
+    var e = validateAllocation(state, engId, ap, ar, hrs);
+    if (e.length) errs.push('Row ' + (idx + 1) + ': ' + e.join(' '));
+    else entries.push({ ap: ap, ar: ar, hrs: hrs });
+  });
+  if (!entries.length && !errs.length) { $('#promptErr').textContent = 'Add at least one staff member.'; return; }
+  if (errs.length) { $('#promptErr').innerHTML = errs.map(esc).join('<br>'); return; }
+  entries.forEach(function (en) { allocate(state, engId, en.ap, en.ar, Number(en.hrs)); });
+  ui.prompt = null; state.openAppraisalId = null; renderOverlay();
+  toast(entries.length + ' appraisal' + (entries.length > 1 ? 's' : '') + ' allocated. The roster attestation now needs re-confirming.');
+  render();
+}
+
+/* ---- new engagement ---- */
+function openNewEngagement() {
+  var clientOpts = state.clients.slice().sort(function (a, b) { return a.name < b.name ? -1 : 1; }).map(function (c) { return '<option value="' + esc(c.name) + '">' + esc(c.name) + '</option>'; }).join('');
+  var people = state.staff.filter(function (p) { return !p.admin && isActive(p); }).map(function (p) { return '<option value="' + p.id + '">' + esc(p.name) + '</option>'; }).join('');
+  var o = $('#overlay');
+  o.innerHTML = '<div class="modal modal-sm"><div class="modal-head"><h2>New engagement</h2></div><div class="modal-body">' +
+    '<div class="fld"><label>Client (from register)</label><select id="ne_client" data-action="ne-toggle-newclient"><option value="">Select...</option>' + clientOpts + '<option value="__new__">+ Add a new client</option></select></div>' +
+    '<div class="fld" id="ne_newclient_box" style="display:none"><label>New client name</label><input type="text" id="ne_newclient" placeholder="e.g. Example Trading Ltd"></div>' +
+    '<div class="fld"><label>Financial year end</label><input type="date" id="ne_fye"></div>' +
+    '<div class="fld"><label>CCH client codes (for a group, list every entity code, comma separated)</label><input type="text" id="ne_codes" placeholder="e.g. MER, MERH, MERP"></div>' +
+    '<div class="fld"><label>Manager</label><select id="ne_mgr">' + people + '</select></div>' +
+    '<div class="fld"><label>Partner</label><select id="ne_ptr">' + people + '</select></div>' +
+    '<div class="prompt-err" id="promptErr"></div></div>' +
+    '<div class="modal-foot"><div class="foot-btns"><button class="btn btn-subtle" data-action="cancel-prompt">Cancel</button><button class="btn btn-primary" data-action="do-new-engagement">Create</button></div></div></div>';
+  o.className = 'overlay show';
+}
+function doNewEngagement() {
+  var sel = ($('#ne_client') || {}).value, newName = ($('#ne_newclient') || {}).value.trim();
+  var client = sel === '__new__' ? newName : sel;
+  var fye = ($('#ne_fye') || {}).value, mgr = ($('#ne_mgr') || {}).value, ptr = ($('#ne_ptr') || {}).value;
+  if (!client) { $('#promptErr').textContent = 'Select or add a client.'; return; }
+  if (!fye) { $('#promptErr').textContent = 'Enter the financial year end.'; return; }
+  if (state.engagements.some(function (e) { return e.client.toLowerCase() === client.toLowerCase() && e.fye === fye; })) { $('#promptErr').textContent = 'An engagement for this client and year end already exists.'; return; }
+  if (sel === '__new__') { var r = addClient(state, client); if (!r.ok && r.error.indexOf('already') === -1) { $('#promptErr').textContent = r.error; return; } }
+  var codes = (($('#ne_codes') || {}).value || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+  var idn = 'e_' + Date.now().toString(36);
+  state.engagements.push({ id: idn, client: client, entity: client, fye: fye, managerId: mgr, partnerId: ptr, partnerRequired: true, clientCodes: codes, attestation: { confirmed: false }, rosterChangedAt: null, noEligibleStaff: null });
+  ui.prompt = null; renderOverlay(); state.view = 'engagement'; state.currentEngagementId = idn; render(); toast('Engagement created. Next step: import the CCH timesheet.');
+}
+
+/* ---- add client ---- */
+function openAddStaff() { var o = $('#overlay'); o.innerHTML = '<div class="modal modal-sm"><div class="modal-head"><h2>Add staff member</h2></div><div class="modal-body"><div class="fld"><label>Name</label><input type="text" id="st_name" placeholder="e.g. Jordan Blake"></div><div class="fld"><label>Grade</label><input type="text" id="st_grade" placeholder="e.g. Senior"></div><div class="prompt-err" id="promptErr"></div></div><div class="modal-foot"><div class="foot-btns"><button class="btn btn-subtle" data-action="cancel-prompt">Cancel</button><button class="btn btn-primary" data-action="do-add-staff">Add</button></div></div></div>'; o.className = 'overlay show'; ui.prompt = { title: 'Add staff' }; }
+function openEditStaff(id) { var p = byId(state.staff, id); var o = $('#overlay'); o.innerHTML = '<div class="modal modal-sm"><div class="modal-head"><h2>Edit staff member</h2></div><div class="modal-body"><div class="fld"><label>Name</label><input type="text" id="st_name" value="' + esc(p.name) + '"></div><div class="fld"><label>Grade</label><input type="text" id="st_grade" value="' + esc(p.grade) + '"></div><div class="prompt-err" id="promptErr"></div></div><div class="modal-foot"><div class="foot-btns"><button class="btn btn-subtle" data-action="cancel-prompt">Cancel</button><button class="btn btn-primary" data-action="do-edit-staff" data-id="' + id + '">Save</button></div></div></div>'; o.className = 'overlay show'; ui.prompt = { title: 'Edit staff' }; }
+function openExcludeUnmatched(engId, cchName) { var o = $('#overlay'); o.innerHTML = '<div class="modal modal-sm"><div class="modal-head"><h2>Approve exclusion</h2></div><div class="modal-body"><p class="muted">Approve excluding ' + esc(cchName) + ' from this engagement\'s eligible population. This is a documented, deliberate exclusion, distinct from an unmatched name.</p><textarea id="promptText" rows="3" placeholder="Reason for exclusion"></textarea><div class="prompt-err" id="promptErr"></div></div><div class="modal-foot"><div class="foot-btns"><button class="btn btn-subtle" data-action="cancel-prompt">Cancel</button><button class="btn btn-danger" data-action="do-exclude-unmatched" data-eng="' + engId + '" data-name="' + esc(cchName) + '">Approve exclusion</button></div></div></div>'; o.className = 'overlay show'; ui.prompt = { title: 'Exclude' }; }
+
+function openAddClient() {
+  var o = $('#overlay');
+  o.innerHTML = '<div class="modal modal-sm"><div class="modal-head"><h2>Add client</h2></div><div class="modal-body"><div class="fld"><label>Client name</label><input type="text" id="cl_name" placeholder="e.g. Example Trading Ltd"></div><div class="prompt-err" id="promptErr"></div></div><div class="modal-foot"><div class="foot-btns"><button class="btn btn-subtle" data-action="cancel-prompt">Cancel</button><button class="btn btn-primary" data-action="do-add-client">Add</button></div></div></div>';
+  o.className = 'overlay show'; ui.prompt = { title: 'Add client' };
+}
+
+
+
+
+/* =====================================================================
+   CCH IMPORT WIZARD (v5) - fewer manager actions
+   Steps: upload -> entities -> employees -> review (finalise).
+   The manager confirms entities and employee matches, then finalises.
+   No schedule categorisation by the manager; staff rename/combine their
+   own sections in their form. Finalise also confirms the roster when the
+   population is clean.
+   ===================================================================== */
+function staffIdByName(nm) { var f = state.staff.filter(function (p) { return isActive(p) && p.name.toLowerCase() === (nm || '').toLowerCase(); })[0]; return f ? f.id : null; }
+function activeStaff() { return state.staff.filter(function (p) { return !p.admin && isActive(p); }); }
+
+function openImport(engId) { ui.imp = { engId: engId, step: 'upload', grid: null, parsed: null, fileName: '', period: '', detected: [], codeTick: {}, confirmedCodes: null, result: null, cchToStaff: {}, grouped: [], eligibleGroups: [], unmatchedEl: [], reconcile: null, catByStaff: {}, assign: {}, applyChange: {}, error: '' }; renderImport(); }
+function closeImport() { ui.imp = null; renderOverlay(); render(); }
+
+function loadGrid(grid, fileName) {
+  var imp = ui.imp;
+  var parsed = parseGrid(grid);
+  if (!parsed.ok) { imp.error = parsed.error; imp.step = 'upload'; renderImport(); return; }
+  imp.parsed = parsed; imp.fileName = fileName || ''; imp.period = computePeriod(parsed.records);
+  imp.detected = detectCodes(parsed.records);
+  var eng = byId(state.engagements, imp.engId);
+  var engCodes = (eng.clientCodes || []).map(function (c) { return String(c).toLowerCase(); });
+  imp.codeTick = {};
+  imp.detected.forEach(function (d, i) { imp.codeTick[i] = engCodes.length ? (engCodes.indexOf(String(d.entityCode).toLowerCase()) !== -1 || engCodes.indexOf(String(d.clientCode).toLowerCase()) !== -1) : true; });
+  imp.error = ''; imp.step = 'entities'; renderImport();
+}
+
+function confirmCodes() {
+  var imp = ui.imp;
+  document.querySelectorAll('.imp-code').forEach(function (cb) { imp.codeTick[cb.dataset.i] = cb.checked; });
+  var set = [];
+  imp.detected.forEach(function (d, i) { if (imp.codeTick[i]) { if (d.entityCode) set.push(d.entityCode); if (d.clientCode) set.push(d.clientCode); } });
+  if (!set.length) { imp.error = 'Select at least one client code to continue.'; renderImport(); return; }
+  var uniq = []; set.forEach(function (x) { if (uniq.indexOf(x) === -1) uniq.push(x); });
+  imp.confirmedCodes = uniq;
+  imp.result = runImport(imp.parsed.records, { clientCodes: uniq });
+  imp.cchToStaff = {};
+  imp.result.employees.forEach(function (e) { imp.cchToStaff[e.name] = (state.employeeMap && state.employeeMap[e.name.toLowerCase()]) || staffIdByName(e.name) || ''; });
+  imp.error = ''; imp.step = 'employees'; renderImport();
+}
+
+function acceptSuggestedMatches() { var imp = ui.imp; imp.result.employees.forEach(function (e) { imp.cchToStaff[e.name] = (state.employeeMap && state.employeeMap[e.name.toLowerCase()]) || staffIdByName(e.name) || ''; }); renderImport(); }
+
+function confirmEmployees() {
+  var imp = ui.imp, eng = byId(state.engagements, imp.engId);
+  document.querySelectorAll('.emp-match').forEach(function (s) { imp.cchToStaff[s.dataset.name] = s.value; });
+  imp.grouped = aggregateByStaff(imp.result, imp.cchToStaff, ELIGIBILITY_THRESHOLD);
+  imp.eligibleGroups = imp.grouped.filter(function (g) { return g.eligible; });
+  imp.unmatchedEl = imp.result.employees.filter(function (e) { return e.eligible && !imp.cchToStaff[e.name]; });
+  var existing = appraisalsFor(state, imp.engId);
+  imp.reconcile = reconcileByStaff(imp.eligibleGroups, existing);
+  imp.catByStaff = {};
+  imp.reconcile.fresh.forEach(function (f) { imp.catByStaff[f.group.staffId] = { c: 'new' }; });
+  imp.reconcile.changed.forEach(function (f) { imp.catByStaff[f.group.staffId] = { c: 'changed', old: f.oldHours, neu: f.newHours, hc: f.hoursChanged, sc: f.sectionsChanged, exStatus: f.existing.status }; });
+  imp.reconcile.unchanged.forEach(function (f) { imp.catByStaff[f.group.staffId] = { c: 'unchanged' }; });
+  imp.assign = {}; imp.applyChange = {};
+  imp.eligibleGroups.forEach(function (g) { var def = eng.managerId; if (g.staffId === eng.managerId) def = eng.partnerId; if (g.staffId === def) def = ''; imp.assign[g.staffId] = def; var cat = imp.catByStaff[g.staffId]; if (cat && cat.c === 'changed') imp.applyChange[g.staffId] = (cat.exStatus === STATES.AWAITING_EMPLOYEE); });
+  imp.error = ''; imp.step = 'review'; renderImport();
+}
+
+function renderImport() {
+  var o = $('#overlay'), imp = ui.imp; if (!imp) return;
+  var eng = byId(state.engagements, imp.engId);
+  var h = '<div class="modal modal-lg"><div class="modal-head"><div><h2>Import CCH timesheet</h2><div class="modal-sub">' + esc(eng.client) + ' / YE ' + fmtDate(eng.fye) + (imp.fileName ? ' / ' + esc(imp.fileName) : '') + (imp.period ? ' / ' + esc(imp.period) : '') + '</div></div><button class="modal-x" data-action="imp-close">&times;</button></div><div class="modal-body">';
+  h += '<div class="wiz-steps">' + ['Upload', 'Entities', 'Employees', 'Review'].map(function (s, i) { var cur = ['upload', 'entities', 'employees', 'review'][i]; return '<span class="wiz-step' + (imp.step === cur ? ' on' : '') + '">' + (i + 1) + '. ' + s + '</span>'; }).join('') + '</div>';
+
+  if (imp.step === 'upload') {
+    h += '<p>Upload the CCH WIP export. It is read in your browser; nothing is uploaded. You confirm the entities and the employee matches, then finalise. Schedule descriptions are passed to each appraisal for the staff member to rename or combine; you do not review them here.</p>';
+    h += '<div class="upload-box"><input type="file" id="impFile" accept=".xlsx,.xls,.csv"><p class="muted">The platform calculates hours and suggests matches. It never matches employees, creates staff or categorises schedules on its own.</p></div>';
+    h += '<p>Or <button class="btn-link" data-action="imp-sample">load an anonymised sample report</button>.</p>';
+    if (imp.error) h += '<div class="banner banner-warn">' + esc(imp.error) + '</div>';
+    h += '</div><div class="modal-foot"><div class="foot-btns"><button class="btn btn-subtle" data-action="imp-close">Cancel</button></div></div></div>';
+    o.innerHTML = h; o.className = 'overlay show'; return;
+  }
+
+  if (imp.step === 'entities') {
+    h += '<p>Confirm which client codes belong to this engagement. Saved only when you finalise.</p>';
+    h += '<table class="data"><thead><tr><th>Include</th><th>Entity code</th><th>Client code</th><th>Audit hours</th><th>Staff</th></tr></thead><tbody>';
+    imp.detected.forEach(function (d, i) { h += '<tr><td><input type="checkbox" class="imp-code" data-i="' + i + '"' + (imp.codeTick[i] ? ' checked' : '') + '></td><td>' + esc(d.entityCode || '-') + '</td><td>' + esc(d.clientCode || '-') + '</td><td>' + d.hours + '</td><td>' + d.employeeCount + '</td></tr>'; });
+    h += '</tbody></table>';
+    if (imp.error) h += '<div class="banner banner-warn">' + esc(imp.error) + '</div>';
+    h += '</div><div class="modal-foot"><div class="foot-btns"><button class="btn btn-subtle" data-action="imp-back">Back</button><button class="btn btn-primary" data-action="imp-confirm-codes">Confirm entities and continue</button></div></div></div>';
+    o.innerHTML = h; o.className = 'overlay show'; return;
+  }
+
+  if (imp.step === 'employees') {
+    h += '<p>Match each CCH employee to a platform staff member. Suggestions are pre-selected where a name matches or was matched before. Staff records are never created; a name left unmatched stays in the eligibility population as unresolved and blocks coverage until matched or excluded.</p>';
+    h += '<p><button class="btn btn-secondary" data-action="imp-accept-matches">Accept all suggested matches</button> <span class="muted small">Need to add a real employee? Use the Staff register (admin).</span></p>';
+    h += '<table class="data"><thead><tr><th>CCH employee</th><th>Audit hours</th><th>Match to platform staff</th></tr></thead><tbody>';
+    imp.result.employees.forEach(function (e) {
+      var cur = imp.cchToStaff[e.name] || '';
+      var hadSug = !!((state.employeeMap && state.employeeMap[e.name.toLowerCase()]) || staffIdByName(e.name));
+      var opts = '<option value="">Do not match (leave unresolved)</option>' + activeStaff().map(function (p) { return '<option value="' + p.id + '"' + (cur === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('');
+      h += '<tr><td>' + esc(e.raw) + '<span class="sub">' + esc(e.name) + (hadSug ? ', suggested' : ', no suggestion') + '</span></td><td>' + e.hours + '</td><td><select class="emp-match" data-name="' + esc(e.name) + '">' + opts + '</select></td></tr>';
+    });
+    h += '</tbody></table>';
+    if (imp.error) h += '<div class="banner banner-warn">' + esc(imp.error) + '</div>';
+    h += '</div><div class="modal-foot"><div class="foot-btns"><button class="btn btn-subtle" data-action="imp-emp-back">Back</button><button class="btn btn-primary" data-action="imp-confirm-employees">Confirm matches and continue</button></div></div></div>';
+    o.innerHTML = h; o.className = 'overlay show'; return;
+  }
+
+  if (imp.step === 'review') {
+    var R = imp.result, iss = imp.parsed.issues;
+    var eligible = imp.eligibleGroups, nonEl = imp.grouped.filter(function (g) { return !g.eligible; });
+    h += '<div class="tiles">' + tile(R.totalHours, 'Audit hours matched') + tile(eligible.length, 'Eligible, matched', 'good') + tile(imp.unmatchedEl.length, 'Eligible, unmatched', imp.unmatchedEl.length ? 'warn' : '') + tile(R.entities.length, 'Entities') + '</div>';
+    h += '<div class="banner ' + (R.grandReconciled ? 'banner-info' : 'banner-warn') + '">' + (R.grandReconciled ? 'All matched audit hours reconcile to the source total. Finalising also confirms the roster when nothing is left unresolved.' : 'Hours do not fully reconcile; review.') + '</div>';
+
+    var dq = [];
+    if (iss.columnsWarn.length) dq.push(['Recommended columns missing', iss.columnsWarn.join(', ')]);
+    if (iss.invalidHours.length) dq.push(['Rows with invalid or negative hours', iss.invalidHours.length + ' (treated as 0)']);
+    if (iss.blankRows) dq.push(['Blank rows skipped', String(iss.blankRows)]);
+    if (R.excluded.length) dq.push(['Hours excluded (codes not confirmed)', R.excluded.map(function (x) { return (x.code || '-') + ' (' + x.hours + ')'; }).join(', ')]);
+    if (dq.length) h += '<h3>Data quality</h3><table class="data"><tbody>' + dq.map(function (d) { return '<tr><td style="width:40%"><strong>' + esc(d[0]) + '</strong></td><td>' + esc(d[1]) + '</td></tr>'; }).join('') + '</tbody></table>';
+
+    if (imp.unmatchedEl.length) {
+      h += '<h3>Eligible but unmatched</h3><div class="banner banner-warn">These eligible employees are not matched to a platform staff member. They remain in the eligibility population and block coverage until you match them (go Back) or approve their exclusion on the engagement.</div>';
+      h += '<table class="data"><thead><tr><th>CCH employee</th><th>Audit hours</th></tr></thead><tbody>';
+      imp.unmatchedEl.forEach(function (e) { h += '<tr><td>' + esc(e.raw) + '</td><td>' + e.hours + '</td></tr>'; });
+      h += '</tbody></table>';
+    }
+
+    h += '<h3>Eligible staff (appraisal required)</h3>';
+    h += '<table class="data"><thead><tr><th>Staff member</th><th>Audit hours</th><th>CCH source(s)</th><th>Status</th><th>Appraiser</th></tr></thead><tbody>';
+    eligible.forEach(function (g) {
+      var cat = imp.catByStaff[g.staffId] || { c: 'new' };
+      var statusCell;
+      if (cat.c === 'new') statusCell = '<span class="chip chip-open">New</span>';
+      else if (cat.c === 'changed') { var what = cat.hc && cat.sc ? 'hours and sections' : cat.hc ? 'hours' : 'sections'; var inProg = cat.exStatus !== STATES.AWAITING_EMPLOYEE; statusCell = '<span class="chip chip-warn">Changed ' + what + '</span><label class="apply-lbl"><input type="checkbox" class="apply-change" data-sid="' + g.staffId + '"' + (imp.applyChange[g.staffId] ? ' checked' : '') + '> Apply' + (inProg ? ' (returns to employee, invalidates sign-offs)' : '') + '</label>'; }
+      else statusCell = '<span class="chip chip-good">Up to date</span>';
+      var apprOpts = '<option value="">Select...</option>' + activeStaff().filter(function (p) { return p.id !== g.staffId; }).map(function (p) { return '<option value="' + p.id + '"' + (imp.assign[g.staffId] === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('');
+      h += '<tr><td>' + name(g.staffId) + '</td><td>' + g.hours + '</td><td class="small">' + esc(g.cchNames.join(', ')) + (g.cchNames.length > 1 ? ' (aggregated)' : '') + '</td><td>' + statusCell + '</td><td>' + (cat.c === 'new' ? '<select class="agg-appraiser" data-sid="' + g.staffId + '">' + apprOpts + '</select>' : '<span class="muted">existing</span>') + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    if (nonEl.length) { h += '<details class="audit"><summary>Matched but not eligible (' + nonEl.length + ')</summary><table class="data"><thead><tr><th>Staff member</th><th>Audit hours</th></tr></thead><tbody>'; nonEl.forEach(function (g) { h += '<tr><td>' + name(g.staffId) + '</td><td>' + g.hours + '</td></tr>'; }); h += '</tbody></table></details>'; }
+    if (imp.reconcile.ineligibleExisting.length) h += '<div class="banner banner-warn">' + imp.reconcile.ineligibleExisting.length + ' existing appraisal(s) relate to staff no longer eligible. They are not changed; review them.</div>';
+
+    h += '</div><div class="modal-foot"><span class="foot-note">' + eligible.length + ' eligible, ' + imp.unmatchedEl.length + ' unmatched</span><div class="foot-btns"><button class="btn btn-subtle" data-action="imp-emp-back">Back</button><button class="btn btn-primary" data-action="imp-finalise">Finalise import</button></div></div></div>';
+    o.innerHTML = h; o.className = 'overlay show'; return;
+  }
+  h += '</div></div>'; o.innerHTML = h; o.className = 'overlay show';
+}
+
+function doFinalise() {
+  var imp = ui.imp, eng = byId(state.engagements, imp.engId);
+  document.querySelectorAll('.agg-appraiser').forEach(function (s) { imp.assign[s.dataset.sid] = s.value; });
+  document.querySelectorAll('.apply-change').forEach(function (c) { imp.applyChange[c.dataset.sid] = c.checked; });
+
+  eng.clientCodes = imp.confirmedCodes;
+  Object.keys(imp.cchToStaff).forEach(function (n) { if (imp.cchToStaff[n]) state.employeeMap[n.toLowerCase()] = imp.cchToStaff[n]; });
+
+  var eligible = imp.eligibleGroups;
+  eng.importedEligible = eligible.map(function (g) { return { name: personName(state, g.staffId), hours: g.hours, appraiseeId: g.staffId }; });
+
+  // unmatched eligible population, preserving any previously approved exclusions (#1)
+  var prevExcluded = {}; (eng.unmatchedEligible || []).forEach(function (u) { if (u.status === 'excluded') prevExcluded[u.cchName] = u; });
+  eng.unmatchedEligible = imp.unmatchedEl.map(function (e) { var prev = prevExcluded[e.raw] || prevExcluded[e.name]; return prev ? { cchName: e.raw, hours: e.hours, status: 'excluded', reason: prev.reason, by: prev.by, at: prev.at } : { cchName: e.raw, hours: e.hours, status: 'unmatched' }; });
+
+  var created = 0, updated = 0, reopened = 0, flagged = 0, skipped = [];
+  var existing = appraisalsFor(state, imp.engId);
+  eligible.forEach(function (g) {
+    var cat = (imp.catByStaff[g.staffId] || { c: 'new' }).c;
+    if (cat === 'unchanged') return;
+    var ex = existing.filter(function (a) { return a.appraiseeId === g.staffId && a.status !== STATES.EXCEPTION; })[0];
+    var newRows = budgetRowsFromGroup(g);
+    if (cat === 'changed' && ex) {
+      if (imp.applyChange[g.staffId]) {
+        if (ex.status !== STATES.AWAITING_EMPLOYEE) { apply(state, ex.id, 'reopen_to_employee', state.currentUserId, { reason: 'Revised CCH import data' }); reopened++; }
+        ex.hours = g.hours; if (ex.snapshot) ex.snapshot.hours = g.hours;
+        ex.budget = mergeImportBudget(ex.budget, newRows);
+        ex.importData = buildImportData(g, imp.fileName || 'sample', imp.period); ex.reviewFlag = null;
+        logHistory(ex, state.currentUserId, 'import_apply', 'Revised CCH data applied (' + g.hours + ' hours)');
+        updated++;
+      } else {
+        ex.reviewFlag = { raisedAt: nowISO(), by: state.currentUserId, oldHours: (ex.importData ? ex.importData.hours : ex.hours), newHours: g.hours, newSchedules: JSON.parse(JSON.stringify(g.schedules)), newBudget: newRows, source: imp.fileName || 'sample', period: imp.period };
+        logHistory(ex, state.currentUserId, 'review_flag', 'Re-import shows revised data (now ' + g.hours + ' hours). Flagged; record not modified.');
+        flagged++;
+      }
+      return;
+    }
+    if (ex) return;
+    var appraiserId = imp.assign[g.staffId];
+    if (!appraiserId) { skipped.push(personName(state, g.staffId) + ' (no appraiser chosen)'); return; }
+    if (appraiserId === g.staffId) { skipped.push(personName(state, g.staffId) + ' (appraiser cannot be the same person)'); return; }
+    var res = allocate(state, imp.engId, g.staffId, appraiserId, g.hours);
+    if (res.ok) { var ap = res.appraisal; ap.section2.nature = 'Statutory audit fieldwork'; ap.budget = newRows; ap.importData = buildImportData(g, imp.fileName || 'sample', imp.period); logHistory(ap, state.currentUserId, 'import_create', 'Generated from CCH import; actual hours ' + g.hours); created++; }
+    else skipped.push(personName(state, g.staffId) + ' (' + res.error + ')');
+  });
+
+  // change detection vs the previous import (#4)
+  var changes = { newEligible: imp.reconcile.fresh.length, hoursChanged: imp.reconcile.changed.filter(function (c) { return c.hoursChanged; }).length, sectionsChanged: imp.reconcile.changed.filter(function (c) { return c.sectionsChanged; }).length, noLongerEligible: imp.reconcile.ineligibleExisting.length };
+
+  if (!eng.importHistory) eng.importHistory = [];
+  eng.importHistory.unshift({
+    at: nowISO(), by: state.currentUserId, fileName: imp.fileName || '(anonymised sample)', period: imp.period,
+    totalHours: imp.result.totalHours, rawEmployeeCount: imp.result.employeeCount, rawEligibleCount: imp.result.eligibleCount,
+    confirmedEligible: eligible.map(function (g) { return personName(state, g.staffId) + ' (' + g.hours + ')'; }),
+    mappings: Object.keys(imp.cchToStaff).filter(function (n) { return imp.cchToStaff[n]; }).map(function (n) { return n + ' \u2192 ' + personName(state, imp.cchToStaff[n]); }),
+    unmatched: imp.unmatchedEl.map(function (e) { return e.raw + ' (' + e.hours + ')'; }),
+    excludedCodes: imp.result.excluded.map(function (x) { return (x.code || '-') + ' (' + x.hours + ')'; }),
+    changes: changes,
+    codes: (imp.confirmedCodes || []).join(', '), created: created, updated: updated, reopened: reopened, flagged: flagged, reconciled: imp.result.grandReconciled
+  });
+
+  // streamline: finalise confirms the roster when nothing is unresolved
+  var cvAfter = coverage(state, eng);
+  var autoConfirmed = false;
+  if (appraisalsFor(state, imp.engId).length > 0 && cvAfter.unmatchedCount === 0 && cvAfter.missingAllocationCount === 0 && cvAfter.openReviewFlags === 0) { eng.attestation = { confirmed: true, by: state.currentUserId, at: nowISO() }; autoConfirmed = true; }
+
+  closeImport();
+  toast(created + ' created' + (updated ? ', ' + updated + ' updated' : '') + (reopened ? ', ' + reopened + ' returned to employee' : '') + (flagged ? ', ' + flagged + ' flagged' : '') + (imp.unmatchedEl.length ? ', ' + imp.unmatchedEl.length + ' unmatched to resolve' : '') + (autoConfirmed ? '. Roster confirmed.' : '.'));
+}
+
+/* Apply a persistent review flag; returns a submitted/approved record to the
+   employee to review budget and explanations before reassessment (#3). */
+function doApplyReviewFlag(apId) {
+  var ap = byId(state.appraisals, apId), rf = ap.reviewFlag; if (!rf) return;
+  var hadSign = ap.signoffs.staff || ap.signoffs.manager || ap.signoffs.partner;
+  if (ap.status !== STATES.AWAITING_EMPLOYEE) apply(state, apId, 'reopen_to_employee', state.currentUserId, { reason: 'Apply revised CCH import data' });
+  ap.hours = rf.newHours; if (ap.snapshot) ap.snapshot.hours = rf.newHours;
+  ap.budget = mergeImportBudget(ap.budget, rf.newBudget || []);
+  ap.importData = { hours: rf.newHours, schedules: rf.newSchedules, source: rf.source, importedAt: nowISO(), period: rf.period };
+  logHistory(ap, state.currentUserId, 'apply_reimport', 'Applied revised CCH data (' + rf.newHours + ' hours)' + (hadSign ? '; sign-offs invalidated' : ''));
+  ap.reviewFlag = null;
+  toast('Revised data applied; returned to employee for review.'); render(); renderOverlay();
+}
+
+function openReassign(apId) {
+  var a = byId(state.appraisals, apId);
+  var opts = activeStaff().filter(function (p) { return p.id !== a.appraiseeId; }).map(function (p) { return '<option value="' + p.id + '"' + (p.id === a.appraiserId ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('');
+  var o = $('#overlay');
+  o.innerHTML = '<div class="modal modal-sm"><div class="modal-head"><h2>Reassign appraiser</h2></div><div class="modal-body"><p class="muted">The appraiser cannot be the person being appraised.</p><div class="fld"><label>Appraiser</label><select id="ra_sel">' + opts + '</select></div><div class="prompt-err" id="promptErr"></div></div><div class="modal-foot"><div class="foot-btns"><button class="btn btn-subtle" data-action="ra-cancel">Cancel</button><button class="btn btn-primary" data-action="do-reassign" data-id="' + apId + '">Reassign</button></div></div></div>';
+  o.className = 'overlay show';
+}
+
+document.addEventListener('click', function (ev) {
+  var t = ev.target.closest('[data-action]'); if (!t) return;
+  switch (t.dataset.action) {
+    case 'open-import': openImport(t.dataset.id); break;
+    case 'imp-close': closeImport(); break;
+    case 'imp-back': ui.imp.step = 'upload'; ui.imp.error = ''; renderImport(); break;
+    case 'imp-emp-back': ui.imp.step = 'employees'; ui.imp.error = ''; renderImport(); break;
+    case 'imp-sample': loadGrid(sampleWipGrid(), '(anonymised sample)'); break;
+    case 'imp-confirm-codes': confirmCodes(); break;
+    case 'imp-accept-matches': acceptSuggestedMatches(); break;
+    case 'imp-confirm-employees': confirmEmployees(); break;
+    case 'imp-finalise': doFinalise(); break;
+    case 'open-reassign': openReassign(t.dataset.id); break;
+    case 'ra-cancel': renderOverlay(); break;
+    case 'do-reassign': { var res = apply(state, t.dataset.id, 'reassign_appraiser', state.currentUserId, { appraiserId: ($('#ra_sel') || {}).value }); if (!res.ok) { $('#promptErr').textContent = res.error; return; } toast('Appraiser reassigned.'); renderOverlay(); render(); break; }
+    case 'apply-reviewflag': doApplyReviewFlag(t.dataset.id); break;
+  }
+});
+document.addEventListener('change', function (ev) {
+  var t = ev.target;
+  if (ui.imp && t.id === 'impFile' && t.files && t.files[0]) {
+    var file = t.files[0];
+    if (typeof XLSX === 'undefined') { ui.imp.error = 'The spreadsheet reader could not load. Try the sample, or check your connection.'; renderImport(); return; }
+    var reader = new FileReader();
+    reader.onload = function (e) { try { var wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true }); var ws = wb.Sheets[wb.SheetNames[0]]; loadGrid(XLSX.utils.sheet_to_json(ws, { header: 1, defval: null, raw: true }), file.name); } catch (err) { ui.imp.error = 'Could not read that file: ' + err.message; renderImport(); } };
+    reader.readAsArrayBuffer(file); return;
+  }
+  if (ui.imp && t.classList && t.classList.contains('emp-match')) ui.imp.cchToStaff[t.dataset.name] = t.value;
+  if (ui.imp && t.classList && t.classList.contains('agg-appraiser')) ui.imp.assign[t.dataset.sid] = t.value;
+  if (ui.imp && t.classList && t.classList.contains('apply-change')) ui.imp.applyChange[t.dataset.sid] = t.checked;
+});
+
+/* ---- boot ---- */
+render();
+
+</script>
+</body>
+</html>
